@@ -12,11 +12,12 @@ export function GET(request: Request): Response {
   if (!ics) {
     return new Response('Unknown state. Use e.g. ?state=Selangor', { status: 400, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
+  const disposition = url.searchParams.get('dl') === '1' ? 'attachment' : 'inline';
   return new Response(ics, {
     status: 200,
     headers: {
       'content-type': 'text/calendar; charset=utf-8',
-      'content-disposition': 'inline; filename="mycal-2027.ics"',
+      'content-disposition': `${disposition}; filename="mycal-2027.ics"`,
       'cache-control': 'public, s-maxage=3600, stale-while-revalidate=86400',
     },
   });
