@@ -212,7 +212,7 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 .ribbon-cell.leave { background: var(--ribbon-leave); box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--ribbon-leave); }
 .ribbon .legend { margin-top: 10px; }
 
-.toast { position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); z-index: 100; opacity: 0; transform: translateY(10px); transition: all .2s ease; pointer-events: none; max-width: 90vw; }
+.toast { position: fixed; bottom: 22px; left: 22px; background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); z-index: 100; opacity: 0; transform: translateY(10px); transition: all .2s ease; pointer-events: none; max-width: 90vw; }
 .toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
@@ -272,8 +272,12 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 }
 
 /* floating "add to calendar" */
-.fab-sync { position: fixed; left: 16px; bottom: 18px; z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px; border: 0; border-radius: 999px; background: var(--accent, #0f766e); color: #fff; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; box-shadow: var(--shadow-lg); }
-.fab-sync:hover { transform: translateY(-2px); }
+.fab-sync { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border: 3px solid #fff; border-radius: 999px; background: linear-gradient(135deg, #f97316, #e11d48); color: #fff; font: inherit; font-weight: 800; font-size: 16px; letter-spacing: .2px; cursor: pointer; box-shadow: 0 10px 28px rgba(225,29,72,.45), 0 0 0 0 rgba(249,115,22,.6); animation: fab-pulse 2.2s ease-out infinite; }
+.fab-sync > span:first-child { font-size: 22px; }
+.fab-sync:hover { transform: translateY(-3px) scale(1.04); }
+.fab-sync:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+@keyframes fab-pulse { 0% { box-shadow: 0 10px 28px rgba(225,29,72,.45), 0 0 0 0 rgba(249,115,22,.55); } 70%,100% { box-shadow: 0 10px 28px rgba(225,29,72,.45), 0 0 0 18px rgba(249,115,22,0); } }
+@media (prefers-reduced-motion: reduce) { .fab-sync { animation: none; } }
 .fab-backdrop { position: fixed; inset: 0; z-index: 150; background: rgba(15,23,42,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; }
 .fab-sheet { position: relative; width: min(440px, 100%); max-height: 88vh; overflow: auto; background: var(--surface); color: var(--text); border: 1px solid var(--hair); border-radius: 18px; padding: 22px 20px 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; }
 .fab-sheet h3 { margin: 0; font-size: 18px; }
@@ -285,6 +289,6 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 .fab-choice:hover { border-color: var(--text); }
 .fab-steps { margin: 0; padding-left: 20px; }
 @media (min-width: 721px) { .fab-backdrop { align-items: center; } }
-@media (max-width: 720px) { .fab-label { display: none; } .fab-sync { padding: 15px; font-size: 18px; } }
+@media (max-width: 720px) { .fab-sync { right: 12px; bottom: 14px; padding: 14px 18px; font-size: 15px; } }
 @media print { .fab-sync, .fab-backdrop { display: none !important; } }
-[data-theme="dark"] .fab-sync { color: #042f2e; }
+[data-theme="dark"] .fab-sync { border-color: #0b1220; }
