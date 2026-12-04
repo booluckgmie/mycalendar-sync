@@ -1,7 +1,12 @@
 # MYCal 2027 — captions & video script
 
 Link: **https://mycalendar-sync.vercel.app**
-Video: `mycal-2027-promo.mp4` (1080×1920, 38 s, silent — add a trending audio in the app you post from)
+Videos (all 1080×1920, 38.5 s, silent — add a trending audio in the app you post from):
+- `mycal-2027-promo.mp4` — Manglish mix (original)
+- `mycal-2027-promo-bm.mp4` — Bahasa Malaysia
+- `mycal-2027-promo-en.mp4` — English (Malaysian flavour)
+
+The app screens inside the phone are in English in every version, because the app itself is English-only.
 
 ---
 
@@ -52,7 +57,57 @@ Video: `mycal-2027-promo.mp4` (1080×1920, 38 s, silent — add a trending audio
 
 ---
 
-## Video script (on-screen text)
+## 5) Bahasa Malaysia caption (pair with `-bm.mp4`)
+
+> Tahun 2027 sudah hampir tiba… Mak sudah ambil kalendar kuda di kedai runcit belum? 🐎
+>
+> Tak perlu lagi agak-agak tarikh cuti. Kali ini **buat sendiri** — MYCal 2027 🗓️
+>
+> ✅ Pilih negeri → cuti terus mengikut negeri (Kedah cuti Jumaat–Sabtu, kuda mana tahu 😆)
+> ⏳ Kira detik cuti seterusnya — tak perlu kira jari
+> 🌴 Ada 14 hari cuti? Aplikasi cari hari yang paling berbaloi — boleh jadi 41 hari rehat. Bos tak perlu tahu 🤫
+> 🎲 Tak tahu nak ke mana? Tekan "Surprise me"
+> 📲 Terus ke Google Calendar — sekali tekan, setahun siap
+> 🖨️ Mahu tampal di dinding? Cetak sahaja. 4 templat cantik. Gambar kuda? Tidak disertakan 😎
+> 🌙 Ada mod gelap untuk geng yang belum tidur
+>
+> Percuma. Tiada kuda. Tiada iklan.
+> 👉 mycalendar-sync.vercel.app
+>
+> Kongsi dalam kumpulan keluarga sebelum Mak Cik pos gambar kalendar kuda 😆
+>
+> *Tarikh cuti agama tertakluk kepada pengumuman rasmi kerajaan.
+>
+> #Cuti2027 #KalendarMalaysia #KalendarKuda #CutiSekolah #KPM #CutiUmum #PlanCuti #CutiPanjang
+
+---
+
+## 6) English caption (pair with `-en.mp4`)
+
+> 2027 is almost here… did Mum grab the *kalendar kuda* from the kedai runcit yet? 🐎
+>
+> No more guessing which days are holidays. This time, **make your own** — MYCal 2027 🗓️
+>
+> ✅ Pick your state → holidays follow it (Kedah's weekend is Fri–Sat — the horse didn't know 😆)
+> ⏳ Countdown to the next cuti — no more counting fingers
+> 🌴 Got 14 leave days? The app finds the smartest ones to take — it can turn into 41 days off. Boss doesn't need to know 🤫
+> 🎲 Not sure where to go? Hit "Surprise me"
+> 📲 Straight into Google Calendar — one tap, whole year done
+> 🖨️ Want it on the wall? Just print. 4 pretty templates. Horse picture? Not included 😎
+> 🌙 Dark mode for the night owls
+>
+> Free. No horse. No ads.
+> 👉 mycalendar-sync.vercel.app
+>
+> Share it in the family group before Auntie posts another horse calendar 😆
+>
+> *Religious holiday dates are subject to official government announcements.
+>
+> #Malaysia2027 #MalaysiaHolidays #SchoolHolidays #LongWeekend #PlanYourLeave #KalendarKuda
+
+---
+
+## Video script (on-screen text — Manglish version)
 
 | Time | Scene | On-screen text |
 |---|---|---|
