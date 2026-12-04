@@ -17,9 +17,11 @@ export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
   const webcal = httpsUrl.replace(/^https?:/, 'webcal:');
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
 
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(httpsUrl); onToast('Feed URL copied'); } catch { onToast('Copy failed — select the URL manually'); }
+  const copy = async (msg = 'Feed URL copied') => {
+    try { await navigator.clipboard.writeText(httpsUrl); onToast(msg); } catch { onToast('Copy failed — select the URL manually'); }
   };
+  // Google's "From URL" page: the reliable fallback if the one-click link doesn't take.
+  const googleFromUrl = 'https://calendar.google.com/calendar/u/0/r/settings/addbyurl';
 
   return (
     <section className="auto-sync-bar subscribe" data-tour="subscribe">
@@ -29,16 +31,20 @@ export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
           <div className="sync-sub-text">One link for Google, Apple or Outlook. Your state, categories and unticked events are baked in; changes to the dataset flow in automatically.</div>
         </div>
         <div className="sync-controls">
-          <a className="btn btn-primary" href={googleAdd} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+          <a className="btn btn-primary" href={googleAdd} target="_blank" rel="noopener noreferrer" onClick={() => { void copy('Opening Google Calendar — URL also copied, just in case'); }}>Add to Google Calendar</a>
           <a className="btn" href={webcal}>Apple / Outlook (webcal)</a>
-          <button type="button" className="btn" onClick={copy}>Copy URL</button>
+          <button type="button" className="btn" onClick={() => { void copy(); }}>Copy URL</button>
           <button type="button" className="mini-btn" onClick={() => setOpen((o) => !o)}>{open ? 'Hide' : 'Show'} URL</button>
         </div>
       </div>
       {open && <input className="feed-url mono" readOnly value={httpsUrl} onFocus={(e) => e.currentTarget.select()} aria-label="Feed URL" />}
-      <p className="card-sub" style={{ marginTop: 8 }}>
-        <strong>After you press the button:</strong> confirm “Add” in the Google tab. The feed shows up as its own calendar under <em>Other calendars</em> (left side) — make sure it’s ticked, and scroll to <strong>January 2027</strong>, where the first holiday is. Google can take a few minutes to a few hours to fill it in.
-      </p>
+      <ol className="card-sub" style={{ marginTop: 8, paddingLeft: 20 }}>
+        <li>Press <strong>Add to Google Calendar</strong> — Google opens and asks you to confirm. Press <strong>Add</strong> (Google always needs this one tap; no website can skip it).</li>
+        <li>Find it under <em>Other calendars</em> on the left, make sure it’s ticked, then scroll to <strong>January 2027</strong>. It can take a few minutes to a few hours to fill in.</li>
+        <li>
+          Nothing showed up? Open <a href={googleFromUrl} target="_blank" rel="noopener noreferrer">Google’s “Add calendar → From URL”</a>, paste the URL (we already copied it for you) and press <strong>Add calendar</strong>. Check you’re signed in to the Google account you want.
+        </li>
+      </ol>
     </section>
   );
 }
