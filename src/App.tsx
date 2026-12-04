@@ -3,6 +3,7 @@ import { weekendDays } from './data/states';
 import { Controls } from './components/Controls';
 import { Countdown } from './components/Countdown';
 import { EventPanel } from './components/EventPanel';
+import { FloatingSync } from './components/FloatingSync';
 import { Header } from './components/Header';
 import { LeavePlanner } from './components/LeavePlanner';
 import { MonthGrid } from './components/MonthGrid';
@@ -139,6 +140,7 @@ export function App() {
         )}
       </main>
       <footer className="footer">Dates are tentative until officially gazetted — religious holidays depend on moon sighting. Built for Malaysia 2027.</footer>
+      <FloatingSync state={state} cats={feedCats} excluded={disabled} onToast={show} />
       <Toast message={message} />
       <Tour open={tourOpen} state={state} onState={(s) => patch({ state: s })} onView={setView} onClose={(done) => { setTourOpen(false); if (done) show('You’re all set — enjoy 2027! 🎉'); }} />
     </>
