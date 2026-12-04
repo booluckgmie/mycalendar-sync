@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8" />
+<title>MYCal 2027 — promo storyboard (1080×1920)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: 'Inter', 'Noto Color Emoji', sans-serif; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  .scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .t { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 900; letter-spacing: -.03em; line-height: 1.08; }
+  .em { font-family: 'Noto Color Emoji', sans-serif; }
+
+  /* S1 — kalendar kuda */
+  #s1 { background: linear-gradient(180deg, #fff4e0 0%, #ffd9a3 100%); }
+  .nail { left: 520px; top: 330px; width: 40px; height: 40px; border-radius: 50%; background: #6b7280; box-shadow: 0 6px 0 #374151; z-index: 3; }
+  .kk { left: 230px; top: 360px; width: 620px; height: 880px; background: #fffdf5; border-radius: 22px; box-shadow: 0 40px 80px -20px rgba(120,53,15,.55); transform-origin: 50% 0; overflow: hidden; border: 6px solid #fff; }
+  .kk .band { background: #b91c1c; color: #fde68a; text-align: center; font-weight: 900; font-size: 40px; padding: 34px 20px 28px; letter-spacing: .04em; }
+  .kk .band small { display: block; font-size: 24px; color: #fff; letter-spacing: .12em; margin-top: 6px; font-weight: 700; }
+  .kk .horse { text-align: center; font-size: 330px; line-height: 1.05; margin-top: 30px; }
+  .kk .yr { text-align: center; font-size: 96px; font-weight: 900; color: #b45309; letter-spacing: -.02em; }
+  .kk .lines { margin: 18px 56px 0; height: 120px; background: repeating-linear-gradient(#e5e7eb 0 4px, transparent 4px 28px); }
+  .kk .foot { text-align: center; font-size: 22px; color: #9a3412; margin-top: 14px; font-weight: 700; }
+
+  /* S2 — pains */
+  #s2 { background: radial-gradient(circle at 50% 0%, #1f2a44 0%, #0b1220 70%); }
+  .pain { left: 70px; width: 940px; height: 190px; border-radius: 34px; background: #fff; display: flex; align-items: center; gap: 28px; padding: 0 40px; font-size: 54px; font-weight: 800; letter-spacing: -.02em; color: #0f172a; line-height: 1.12; box-shadow: 0 20px 40px -18px rgba(0,0,0,.6); }
+  .pain .ic { font-size: 84px; flex: none; }
+  .pain .x { margin-left: auto; font-size: 60px; flex: none; }
+  .stamp { left: 130px; top: 1330px; width: 820px; text-align: center; font-size: 120px; line-height: 1.02; font-weight: 900; color: #ef4444; border: 14px solid #ef4444; border-radius: 28px; padding: 18px 10px; letter-spacing: -.03em; background: rgba(11,18,32,.82); transform: rotate(-7deg); }
+
+  /* S3 — reveal */
+  #s3 { background: linear-gradient(160deg, #0f766e 0%, #134e4a 100%); }
+  .logo { left: 410px; top: 560px; width: 260px; height: 260px; border-radius: 70px; background: linear-gradient(135deg, #14b8a6, #0f766e); border: 8px solid rgba(255,255,255,.35); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 140px; letter-spacing: -.05em; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6); }
+  .horse-run { left: 380px; top: 1000px; font-size: 320px; }
+  .dust { font-size: 90px; }
+
+  /* S4 — demo */
+  #s4 { background: linear-gradient(180deg, #f4f6fa 0%, #dff5f1 100%); }
+  .phone { left: 258px; top: 410px; width: 564px; height: 1192px; border-radius: 84px; background: #0b1220; padding: 12px; box-shadow: 0 60px 100px -30px rgba(15,23,42,.6), inset 0 0 0 3px #334155; }
+  .screen { position: relative; width: 540px; height: 1168px; border-radius: 72px; overflow: hidden; background: #fff; }
+  .screen img { position: absolute; inset: 0; width: 540px; height: 1168px; }
+  .notch { position: absolute; left: 50%; top: 12px; width: 150px; height: 34px; border-radius: 20px; background: #0b1220; transform: translateX(-50%); z-index: 4; }
+  .cap { color: #0f172a; font-size: 82px; top: 110px; }
+  .cap2 { color: #0f766e; font-size: 46px; font-weight: 800; top: 1650px; letter-spacing: -.02em; line-height: 1.22; }
+  .chip { left: 60px; top: 48px; font-size: 30px; font-weight: 900; color: #0f766e; background: #fff; border-radius: 99px; padding: 10px 22px; box-shadow: 0 8px 20px -10px rgba(15,118,110,.6); letter-spacing: -.01em; }
+
+  /* S5 — outro */
+  #s5 { background: linear-gradient(160deg, #134e4a 0%, #0b1220 100%); color: #fff; }
+  .big { font-size: 148px; white-space: nowrap; }
+  .pill { left: 70px; right: 70px; top: 1190px; text-align: center; background: #fff; color: #0f766e; font-weight: 900; font-size: 56px; border-radius: 99px; padding: 34px 20px; box-shadow: 0 0 0 10px rgba(45,212,191,.35); letter-spacing: -.02em; }
+  .cta { font-size: 50px; top: 1390px; color: #99f6e4; font-weight: 800; line-height: 1.25; }
+  .foot { font-size: 28px; top: 1760px; color: #94a3b8; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
+  .confetti i { position: absolute; top: -60px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ S1: KALENDAR KUDA ============ -->
+  <section class="scene" id="s1">
+    <div class="t" id="s1a" style="top:110px; font-size:84px; color:#7c2d12;">Tahun 2027 dah nak sampai…</div>
+    <div class="abs nail"></div>
+    <div class="abs kk" id="kk">
+      <div class="band">KEDAI RUNCIT SENANG HATI<small>KALENDAR PERCUMA</small></div>
+      <div class="horse em">🐎</div>
+      <div class="yr">2027</div>
+      <div class="lines"></div>
+      <div class="foot">Dengan sekalung penghargaan daripada pengurusan</div>
+    </div>
+    <div class="t" id="s1b" style="top:1320px; font-size:68px; color:#7c2d12;">Mak dah ambil <span style="color:#b91c1c">kalendar kuda</span> kat kedai runcit ke belum? <span class="em">🐎</span></div>
+    <div class="t" id="s1c" style="top:1640px; font-size:52px; color:#9a3412; font-weight:800;">Gambar kuda sama je. Cuti pun kena <u>teka-teka</u> 🤔</div>
+  </section>
+
+  <!-- ============ S2: MASALAH ============ -->
+  <section class="scene" id="s2">
+    <div class="t" id="s2t" style="top:120px; font-size:92px; color:#fff;">Masalah <span style="color:#fbbf24">kalendar kuda</span> 😤</div>
+    <div class="abs pain" style="top:420px"><span class="ic em">🤷</span><span>Cuti negeri aku? Kena teka.</span><span class="x em">❌</span></div>
+    <div class="abs pain" style="top:650px"><span class="ic em">📱</span><span>Cuti sekolah? Tanya group WhatsApp keluarga.</span><span class="x em">❌</span></div>
+    <div class="abs pain" style="top:880px"><span class="ic em">😭</span><span>Dah tampal… koyak. Dah koyak… hilang.</span><span class="x em">❌</span></div>
+    <div class="abs pain" style="top:1110px"><span class="ic em">🐎</span><span>Satu-satunya yang jelas: gambar kuda.</span><span class="x em">❌</span></div>
+    <div class="abs stamp" id="stamp">TAK PAYAH<br>DAH! 🙅</div>
+  </section>
+
+  <!-- ============ S3: REVEAL ============ -->
+  <section class="scene" id="s3">
+    <div class="abs horse-run em" id="horse">🐎</div>
+    <div class="abs dust em" id="dust" style="left:280px; top:1160px;">💨</div>
+    <div class="t" id="bye" style="top:760px; font-size:96px; color:#fff;">Bye kuda 👋</div>
+    <div class="abs logo" id="logo">27</div>
+    <div class="t" id="s3title" style="top:880px; font-size:150px; color:#fff;">MYCal 2027</div>
+    <div class="t" id="s3sub" style="top:1100px; font-size:62px; color:#99f6e4; font-weight:800;">Buat kalendar sendiri.<br>Tak payah tunggu kedai bagi. ✨</div>
+  </section>
+
+  <!-- ============ S4: DEMO ============ -->
+  <section class="scene" id="s4">
+    <div class="abs chip" id="chip"><span class="em">🗓️</span> MYCal 2027</div>
+    <div class="t cap" id="cap"></div>
+    <div class="abs phone" id="phone"><div class="screen"><div class="notch"></div>
+      <img id="i1" src="assets/s-state.png" /><img id="i2" src="assets/s-hero.png" /><img id="i3" src="assets/s-plan.png" />
+      <img id="i4" src="assets/s-surprise.png" /><img id="i5" src="assets/s-sync.png" /><img id="i6" src="assets/s-print.png" />
+    </div></div>
+    <div class="t cap2" id="cap2"></div>
+  </section>
+
+  <!-- ============ S5: OUTRO ============ -->
+  <section class="scene" id="s5">
+    <div class="t big" id="o1" style="top:210px;">Percuma.</div>
+    <div class="t big" id="o2" style="top:470px;">Takde kuda.</div>
+    <div class="t big" id="o3" style="top:730px; color:#2dd4bf;">Takde iklan.</div>
+    <div class="abs pill" id="url">mycalendar-sync.vercel.app</div>
+    <div class="t cta" id="cta">Share dalam group keluarga sebelum Mak Cik pos gambar kalendar kuda 😆</div>
+    <div class="t foot" id="foot">*Tarikh cuti agama tertakluk kepada pengumuman rasmi kerajaan.</div>
+  </section>
+
+  <div class="confetti abs" id="confetti" style="inset:0; pointer-events:none;"></div>
+</div>
+
+<script>
+const A = [];
+const $ = (id) => document.getElementById(id);
+const EASE = 'cubic-bezier(.2,.9,.25,1)', BOUNCE = 'cubic-bezier(.34,1.56,.64,1)';
+function anim(el, kf, start, dur, o = {}) {
+  const a = el.animate(kf, { delay: start * 1000, duration: dur * 1000, fill: o.fill || 'both', easing: o.easing || EASE, iterations: o.iter || 1, direction: o.dir || 'normal' });
+  a.pause(); A.push(a); return a;
+}
+// scene visible between [s, e] with 0.35s cross-fades (single animation → no fill conflicts)
+function scene(el, s, e) {
+  const d = e - s, f = 0.35 / d;
+  anim(el, [{ opacity: 0, offset: 0 }, { opacity: 1, offset: f }, { opacity: 1, offset: 1 - f }, { opacity: 0, offset: 1 }], s, d, { easing: 'linear' });
+}
+const pop = (el, s, o = {}) => anim(el, [{ opacity: 0, transform: `translateY(${o.y ?? 50}px) scale(${o.sc ?? .85})` }, { opacity: 1, transform: 'translateY(0) scale(1)' }], s, o.d ?? .55, { easing: BOUNCE });
+const rise = (el, s, d = .5) => anim(el, [{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'translateY(0)' }], s, d);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function confetti(start, n, seed) {
+  const r = rng(seed), box = $('confetti'), cols = ['#f59e0b', '#14b8a6', '#ec4899', '#6366f1', '#22c55e', '#ef4444', '#fde047'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'), w = 14 + r() * 16;
+    p.style.cssText = `left:${r() * 1080}px;width:${w}px;height:${w * 1.7}px;background:${cols[i % cols.length]}`;
+    box.appendChild(p);
+    const x = (r() - .5) * 260, rot = (r() - .5) * 1440;
+    anim(p, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${x}px,2100px) rotate(${rot}deg)`, opacity: 1 }], start + r() * .5, 2.4 + r() * 1.6, { easing: 'cubic-bezier(.3,.1,.7,.9)' });
+  }
+}
+
+// timeline (seconds)
+const T = { s1: [0, 5.2], s2: [4.9, 11.2], s3: [10.9, 15.9], s4: [15.6, 33.3], s5: [33.0, 38.5] };
+window.TOTAL = 38.5;
+for (const k of Object.keys(T)) scene($(k), ...T[k]);
+
+// S1
+pop($('s1a'), .15, { y: -30 });
+anim($('kk'), [{ opacity: 0, transform: 'translateY(-500px) rotate(-14deg)' }, { opacity: 1, transform: 'translateY(0) rotate(-3deg)' }], .3, .8, { easing: BOUNCE });
+anim($('kk'), [{ transform: 'rotate(-4deg)' }, { transform: 'rotate(2.5deg)' }], 1.2, 1.1, { fill: 'forwards', dir: 'alternate', iter: 4, easing: 'ease-in-out' });
+pop($('s1b'), 1.7); rise($('s1c'), 3.1);
+
+// S2
+pop($('s2t'), 5.1, { y: -30 });
+[5.8, 6.9, 8.0, 9.1].forEach((t, i) => {
+  const el = document.querySelectorAll('#s2 .pain')[i];
+  anim(el, [{ opacity: 0, transform: 'translateX(-140px) rotate(-3deg)' }, { opacity: 1, transform: 'translateX(0) rotate(0)' }], t, .55, { easing: BOUNCE });
+  anim(el.querySelector('.x'), [{ transform: 'scale(0) rotate(-90deg)' }, { transform: 'scale(1) rotate(0)' }], t + .55, .35, { easing: BOUNCE });
+});
+anim($('stamp'), [{ opacity: 0, transform: 'rotate(-7deg) scale(3)' }, { opacity: 1, transform: 'rotate(-7deg) scale(1)' }], 10.0, .4, { easing: 'cubic-bezier(.2,1.4,.5,1)' });
+
+// S3
+anim($('horse'), [{ transform: 'scaleX(-1) translateX(0)' }, { transform: 'scaleX(-1) translateX(-1500px)' }], 11.0, 1.3, { easing: 'cubic-bezier(.55,0,1,.6)' });
+anim($('dust'), [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.6)' }, { opacity: 0, transform: 'scale(2.2)' }], 11.3, 1.1);
+pop($('bye'), 11.9, { d: .4 });
+anim($('bye'), [{ opacity: 1 }, { opacity: 0 }], 12.9, .3, { fill: 'forwards' });
+anim($('logo'), [{ opacity: 0, transform: 'scale(0) rotate(-180deg)' }, { opacity: 1, transform: 'scale(1) rotate(0)' }], 12.9, .7, { easing: BOUNCE });
+anim($('logo'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)' }], 13.6, 1, { fill: 'both', easing: 'ease-in-out', dir: 'alternate', iter: 4 });
+pop($('s3title'), 13.3, { y: 60 }); rise($('s3sub'), 13.9, .6);
+confetti(13.0, 70, 7);
+
+// S4 beats
+const beats = [
+  { s: 15.6, img: 'i1', cap: 'Pilih negeri 📍', cap2: 'Cuti terus ikut negeri kau. Kedah cuti Jumaat–Sabtu — kuda mana tahu? 🐎' },
+  { s: 18.7, img: 'i2', cap: 'Countdown cuti ⏳', cap2: 'Tak payah kira jari. App kira siap-siap.' },
+  { s: 21.8, img: 'i3', cap: '14 hari cuti = 41 hari rehat 🌴', cap2: 'Bos tak payah tahu. Kami pun tak cakap. 🤫' },
+  { s: 24.9, img: 'i4', cap: 'Tak tahu nak ke mana? 🎲', cap2: 'Tekan “Surprise me”. Langkawi ke, Cameron ke — biar nasib tentukan!' },
+  { s: 28.0, img: 'i5', cap: 'Terus masuk Google Calendar 📲', cap2: 'Sekali tekan. Setahun siap. Mak pun boleh buat.' },
+  { s: 31.1, img: 'i6', cap: 'Nak tampal dinding? Print je 🖨️', cap2: '4 template cantik. Gambar kuda? Tak termasuk. 😎' },
+];
+const BEAT = 3.1;
+anim($('chip'), [{ opacity: 0, transform: 'translateY(-30px)' }, { opacity: 1, transform: 'translateY(0)' }], 15.8, .4);
+anim($('phone'), [{ opacity: 0, transform: 'translateY(300px) rotate(4deg)' }, { opacity: 1, transform: 'translateY(0) rotate(0)' }], 15.7, .7, { easing: BOUNCE });
+anim($('phone'), [{ transform: 'translateY(0) rotate(-.8deg)' }, { transform: 'translateY(-14px) rotate(.8deg)' }], 16.5, 1.6, { fill: 'both', dir: 'alternate', iter: 12, easing: 'ease-in-out' });
+beats.forEach((b, i) => {
+  const img = $(b.img), last = i === beats.length - 1, end = b.s + BEAT;
+  img.style.opacity = 0;
+  anim(img, [{ opacity: 0, transform: 'translateY(60px) scale(1.04)', offset: 0 }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: .12 }, { opacity: 1, transform: 'translateY(-30px) scale(1)', offset: last ? 1 : .88 }, ...(last ? [] : [{ opacity: 0, transform: 'translateY(-50px) scale(.98)', offset: 1 }])], b.s, BEAT + (last ? 1.6 : .25), { easing: 'linear' });
+  for (const [id, txt, y] of [['cap', b.cap, 40], ['cap2', b.cap2, 40]]) {
+    // one text node per beat so each can animate independently
+    const n = document.createElement('div'); n.className = $(id).className; n.style.cssText = 'opacity:0'; n.innerHTML = txt; n.removeAttribute('id');
+    $(id).parentNode.insertBefore(n, $(id));
+    anim(n, [{ opacity: 0, transform: `translateY(${y}px) scale(.96)`, offset: 0 }, { opacity: 1, transform: 'translateY(0) scale(1)', offset: .1 }, { opacity: 1, transform: 'translateY(0)', offset: .9 }, { opacity: 0, transform: 'translateY(-20px)', offset: 1 }], b.s, BEAT, { easing: 'linear' });
+  }
+});
+$('cap').remove(); $('cap2').remove();
+
+// S5
+pop($('o1'), 33.2, { y: 80, sc: .6 }); pop($('o2'), 33.9, { y: 80, sc: .6 }); pop($('o3'), 34.6, { y: 80, sc: .6 });
+pop($('url'), 35.5, { y: 70 });
+anim($('url'), [{ boxShadow: '0 0 0 10px rgba(45,212,191,.35)' }, { boxShadow: '0 0 0 26px rgba(45,212,191,0)' }], 36.0, 1.1, { fill: 'both', iter: 3, easing: 'ease-out' });
+rise($('cta'), 36.2, .6); anim($('foot'), [{ opacity: 0 }, { opacity: 1 }], 37.0, .6);
+confetti(33.3, 50, 21);
+
+window.seek = (t) => { A.forEach((a) => { a.currentTime = t * 1000; }); };
+window.seek(0);
+</script>
+</body>
+</html>
