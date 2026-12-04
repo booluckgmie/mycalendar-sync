@@ -1,0 +1,10 @@
+{
+  "name": "MYCal 2027",
+  "short_name": "MYCal 2027",
+  "description": "Malaysia 2027 holidays, KPM school calendar and leave planner.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#0f766e",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

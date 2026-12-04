@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest';
+import { BASE_EVENTS } from '../src/data/events';
+import { STATES, weekendDays } from '../src/data/states';
+import { addDays, daysBetween, dow, expandRange, isIsoDate, todayInMalaysia } from '../src/lib/dates';
+import { buildDateLookup, filterEvents, DEFAULT_TOGGLES } from '../src/lib/events';
+import { buildFeed, parseFeedParams } from '../src/lib/feed';
+import { buildIcs, escapeText, foldLine } from '../src/lib/ics';
+import { findBridges, leaveTipEvents, makeOffDay, naturalStats, planLeave } from '../src/lib/planner';
+import { DEFAULT_SETTINGS, loadSettings, sanitize } from '../src/lib/settings';
+import { buildSyncUrl } from '../src/lib/syncUrls';
+
+describe('dates', () => {
+  it('adds days across month/year boundaries without timezone drift', () => {
+    expect(addDays('2027-02-28', 1)).toBe('2027-03-01');
+    expect(addDays('2027-12-31', 1)).toBe('2028-01-01');
+    expect(daysBetween('2027-01-01', '2027-12-31')).toBe(364);
+    expect(dow('2027-01-01')).toBe(5); // Friday
+  });
+  it('expands inclusive ranges and validates ISO strings', () => {
+    expect(expandRange('2027-03-05', '2027-03-07')).toEqual(['2027-03-05', '2027-03-06', '2027-03-07']);
+    expect(isIsoDate('2027-02-30')).toBe(false);
+    expect(isIsoDate('2027-06-15')).toBe(true);
+  });
+  it('computes the Malaysian calendar date at UTC+8', () => {
+    expect(todayInMalaysia(new Date('2027-03-09T17:00:00Z'))).toBe('2027-03-10');
+  });
+});
+
+describe('dataset integrity', () => {
+  it('has unique ids and valid 2027 ranges', () => {
+    const ids = new Set<string>();
+    for (const e of BASE_EVENTS) {
+      expect(ids.has(e.id), `duplicate id ${e.id}`).toBe(false);
+      ids.add(e.id);
+      expect(isIsoDate(e.start) && isIsoDate(e.end)).toBe(true);
+      expect(e.start <= e.end).toBe(true);
+      expect(e.start.startsWith('2027-')).toBe(true);
+      if (e.states !== 'ALL') for (const s of e.states) expect(STATES.some((x) => x.name === s), `${e.id}: ${s}`).toBe(true);
+    }
+  });
+  it('every state sees nationwide holidays', () => {
+    for (const s of STATES) {
+      const titles = filterEvents({ state: s.name, toggles: DEFAULT_TOGGLES }).map((e) => e.id);
+      expect(titles).toContain('ph-merdeka');
+    }
+  });
+  it('uses Fri–Sat weekends only for Group A', () => {
+    expect(weekendDays('Kelantan')).toEqual([5, 6]);
+    expect(weekendDays('Selangor')).toEqual([0, 6]);
+  });
+});
+
+describe('ics', () => {
+  it('escapes reserved characters instead of dropping them', () => {
+    expect(escapeText('a,b;c\\d\ne')).toBe('a\\,b\;c\\\\d\\ne');
+  });
+  it('folds long lines at 75 octets and never splits multibyte characters', () => {
+    const folded = foldLine('SUMMARY:' + 'é'.repeat(80));
+    for (const part of folded.split('\r\n')) expect(new TextEncoder().encode(part).length).toBeLessThanOrEqual(75);
+    expect(folded.replace(/\r\n /g, '')).toBe('SUMMARY:' + 'é'.repeat(80));
+  });
+  it('builds a CRLF calendar with exclusive all-day end dates', () => {
+    const ics = buildIcs([BASE_EVENTS[0]], { calendarName: 'Test' });
+    expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270101');
+    expect(ics).toContain('DTEND;VALUE=DATE:20270102');
+    expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+});
+
+describe('leave planner', () => {
+  it('finds the classic Merdeka bridge for Group B (take Mon 30 Aug)', () => {
+    const bridges = findBridges('Selangor', 1);
+    const b = bridges.find((x) => x.leaveDates[0] === '2027-08-30');
+    expect(b).toBeDefined();
+    expect(b!.length).toBeGreaterThanOrEqual(4);
+  });
+  it('adapts to Fri–Sat weekends (Group A never suggests a Friday leave)', () => {
+    for (const e of leaveTipEvents('Kelantan')) expect(dow(e.start)).not.toBe(5);
+  });
+  it('treats weekends and applicable holidays as days off', () => {
+    const off = makeOffDay('Selangor');
+    expect(off('2027-01-02')).toBe(true); // Saturday
+    expect(off('2027-01-22')).toBe(true); // Thaipusam
+    expect(off('2027-01-05')).toBe(false);
+    expect(makeOffDay('Kedah')('2027-01-22')).toBe(true); // Friday = weekend in Group A
+    expect(makeOffDay('Putrajaya')('2027-02-01')).toBe(true); // Federal Territory Day
+    expect(makeOffDay('Selangor')('2027-02-01')).toBe(false); // not observed in Selangor
+  });
+  it('never exceeds the leave budget and never overlaps breaks', () => {
+    for (const budget of [1, 3, 8, 14, 30]) {
+      const plan = planLeave('Putrajaya', budget);
+      expect(plan.leaveUsed).toBeLessThanOrEqual(budget);
+      for (let i = 1; i < plan.breaks.length; i++) expect(plan.breaks[i].start > plan.breaks[i - 1].end).toBe(true);
+      expect(plan.totalDaysOff).toBe(plan.breaks.reduce((s, b) => s + b.length, 0));
+    }
+  });
+  it('more budget never yields fewer days off', () => {
+    const a = planLeave('Johor', 4).totalDaysOff;
+    const b = planLeave('Johor', 10).totalDaysOff;
+    expect(b).toBeGreaterThanOrEqual(a);
+  });
+  it('reports natural stats', () => {
+    const s = naturalStats('Selangor');
+    expect(s.longestStreak).toBeGreaterThanOrEqual(3);
+    expect(s.longWeekends).toBeGreaterThan(0);
+  });
+});
+
+describe('filtering & lookup', () => {
+  it('filters by state, category and query', () => {
+    const kedah = filterEvents({ state: 'Kedah', toggles: { ...DEFAULT_TOGGLES, school: false, 'kpm-extra': false, leave: false } });
+    expect(kedah.some((e) => e.id === 'ph-thaipusam')).toBe(false);
+    expect(kedah.some((e) => e.id === 'ph-kedah-bday')).toBe(true);
+    const q = filterEvents({ state: 'Selangor', toggles: DEFAULT_TOGGLES, query: 'wesak' });
+    expect(q.length).toBeGreaterThan(0);
+    expect(q.every((e) => /wesak/i.test(`${e.title} ${e.note}`))).toBe(true);
+  });
+  it('indexes multi-day events on every date', () => {
+    const map = buildDateLookup(BASE_EVENTS.filter((e) => e.id === 'sch-t1-b'));
+    expect(map.get('2027-03-06')).toHaveLength(1);
+    expect(map.get('2027-03-14')).toHaveLength(1);
+    expect(map.get('2027-03-15')).toBeUndefined();
+  });
+});
+
+describe('sync urls', () => {
+  it('builds Google and Outlook deep links with exclusive end', () => {
+    const ev = BASE_EVENTS.find((e) => e.id === 'sch-t1-b')!;
+    const g = new URL(buildSyncUrl(ev, 'google'));
+    expect(g.searchParams.get('dates')).toBe('20270306/20270315');
+    const o = new URL(buildSyncUrl(ev, 'outlook'));
+    expect(o.hostname).toBe('outlook.live.com');
+    expect(o.searchParams.get('enddt')).toBe('2027-03-15');
+    expect(new URL(buildSyncUrl(ev, 'office365')).hostname).toBe('outlook.office.com');
+  });
+});
+
+describe('feed', () => {
+  it('rejects unknown states and honours exclusions', () => {
+    expect(buildFeed({ state: 'Atlantis', cats: ['public'], exclude: [] })).toBeNull();
+    const all = buildFeed({ state: 'Selangor', cats: ['public'], exclude: [] })!;
+    const less = buildFeed({ state: 'Selangor', cats: ['public'], exclude: ['ph-merdeka'] })!;
+    expect(all).toContain('Merdeka');
+    expect(less).not.toContain('Merdeka');
+    expect(all).toContain('REFRESH-INTERVAL');
+  });
+  it('never exposes the personal category through the public feed', () => {
+    expect(parseFeedParams(new URLSearchParams('cats=public,personal')).cats).toEqual(['public']);
+  });
+});
+
+describe('settings', () => {
+  it('sanitises hostile or corrupted input', () => {
+    const s = sanitize({ state: '<script>', template: 'x', owner: 'a'.repeat(500), leaveBudget: 9999, custom: [{ id: 1 }, { id: 'c', title: 't', start: 'nope' }] });
+    expect(s.state).toBe(DEFAULT_SETTINGS.state);
+    expect(s.template).toBe('nordic');
+    expect(s.owner.length).toBe(80);
+    expect(s.leaveBudget).toBe(30);
+    expect(s.custom).toEqual([]);
+  });
+  it('lets a shared link override saved preferences', () => {
+    const s = loadSettings('?s=Kedah&t=heritage&o=Aisyah&c=public,leave');
+    expect(s.state).toBe('Kedah');
+    expect(s.template).toBe('heritage');
+    expect(s.owner).toBe('Aisyah');
+    expect(s.toggles).toMatchObject({ public: true, leave: true, school: false, personal: false });
+  });
+});

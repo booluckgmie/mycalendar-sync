@@ -1,0 +1,60 @@
+import { BASE_EVENTS } from '../data/events.js';
+import type { CalEvent, Category, CategoryToggles } from '../types.js';
+import { expandRange } from './dates.js';
+import { leaveTipEvents } from './planner.js';
+
+export const CAT_META: Record<Category, { label: string; short: string }> = {
+  public: { label: 'Public Holiday', short: 'Public' },
+  school: { label: 'KPM School Break', short: 'School' },
+  'kpm-extra': { label: 'Cuti Tambahan KPM', short: 'KPM extra' },
+  leave: { label: 'Leave Combo', short: 'Leave' },
+  personal: { label: 'Personal Date', short: 'Personal' },
+};
+
+export const ALL_CATEGORIES: Category[] = ['public', 'school', 'kpm-extra', 'leave', 'personal'];
+
+export const DEFAULT_TOGGLES: CategoryToggles = { public: true, school: true, 'kpm-extra': true, leave: true, personal: true };
+
+export function appliesTo(ev: CalEvent, state: string): boolean {
+  return ev.states === 'ALL' || ev.states.includes(state);
+}
+
+/** Public holidays that apply to one state. */
+export function holidaysFor(state: string): CalEvent[] {
+  return BASE_EVENTS.filter((e) => e.cat === 'public' && appliesTo(e, state));
+}
+
+/** Static data + computed leave tips + user's personal dates, for one state. */
+export function getAllEvents(state: string, custom: CalEvent[] = []): CalEvent[] {
+  return [...BASE_EVENTS, ...leaveTipEvents(state), ...custom];
+}
+
+export interface FilterOptions {
+  state: string;
+  toggles: CategoryToggles;
+  query?: string;
+  custom?: CalEvent[];
+}
+
+export function filterEvents({ state, toggles, query = '', custom = [] }: FilterOptions): CalEvent[] {
+  const q = query.trim().toLowerCase();
+  return getAllEvents(state, custom)
+    .filter((ev) => toggles[ev.cat] && appliesTo(ev, state) && (!q || `${ev.title} ${ev.note} ${ev.start}`.toLowerCase().includes(q)))
+    .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+}
+
+export function buildDateLookup(events: CalEvent[]): Map<string, CalEvent[]> {
+  const map = new Map<string, CalEvent[]>();
+  for (const ev of events) {
+    for (const d of expandRange(ev.start, ev.end)) {
+      const list = map.get(d);
+      if (list) list.push(ev);
+      else map.set(d, [ev]);
+    }
+  }
+  return map;
+}
+
+export function eventSpansDate(ev: CalEvent, iso: string): boolean {
+  return ev.start <= iso && iso <= ev.end;
+}

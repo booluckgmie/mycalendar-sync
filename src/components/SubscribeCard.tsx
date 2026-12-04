@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import { buildFeedUrlQuery } from '../lib/feed';
+import type { Category } from '../types';
+
+interface Props {
+  state: string;
+  cats: Category[];
+  excluded: string[];
+  onToast: (m: string) => void;
+}
+
+export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
+  const [open, setOpen] = useState(false);
+  const query = buildFeedUrlQuery({ state, cats, exclude: excluded.slice(0, 120) });
+  const httpsUrl = `${location.origin}/api/calendar.ics?${query}`;
+  const webcal = httpsUrl.replace(/^https?:/, 'webcal:');
+  const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
+  const isLocal = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(httpsUrl); onToast('Feed URL copied'); } catch { onToast('Copy failed — select the URL manually'); }
+  };
+
+  return (
+    <section className="auto-sync-bar subscribe">
+      <div className="auto-sync-top">
+        <div>
+          <div className="sync-status-text">📡 Live calendar feed — subscribe once, stay updated</div>
+          <div className="sync-sub-text">One link for Google, Apple or Outlook. Your state, categories and unticked events are baked in; changes to the dataset flow in automatically.</div>
+        </div>
+        <div className="sync-controls">
+          <a className="btn btn-primary" href={googleAdd} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
+          <a className="btn" href={webcal}>Apple / Outlook (webcal)</a>
+          <button type="button" className="btn" onClick={copy}>Copy URL</button>
+          <button type="button" className="mini-btn" onClick={() => setOpen((o) => !o)}>{open ? 'Hide' : 'Show'} URL</button>
+        </div>
+      </div>
+      {open && <input className="feed-url mono" readOnly value={httpsUrl} onFocus={(e) => e.currentTarget.select()} aria-label="Feed URL" />}
+      {isLocal && <p className="card-sub" style={{ marginTop: 8 }}>Heads up: calendar apps can’t reach <code>localhost</code>. The feed works once deployed (e.g. on Vercel); locally use <code>vercel dev</code> to test it.</p>}
+    </section>
+  );
+}
