@@ -11,6 +11,9 @@ import { Stats } from './components/Stats';
 import { SubscribeCard } from './components/SubscribeCard';
 import { SyncBar } from './components/SyncBar';
 import { Toast } from './components/Toast';
+import { Tour, hasSeenTour } from './components/Tour';
+import { useNow } from './hooks/useNow';
+import { greeting } from './lib/emoji';
 import { useSettings } from './hooks/useSettings';
 import { useSyncQueue } from './hooks/useSyncQueue';
 import { useToast } from './hooks/useToast';
@@ -26,6 +29,8 @@ export function App() {
   const [focusedDate, setFocusedDate] = useState<string | null>(null);
   const [paceMs, setPaceMs] = useState(1200);
   const { message, show } = useToast();
+  const [tourOpen, setTourOpen] = useState(() => !hasSeenTour());
+  const hello = greeting(useNow(60_000));
   const queue = useSyncQueue(settings.target, paceMs);
 
   const { state, toggles, custom, disabled } = settings;
@@ -75,15 +80,18 @@ export function App() {
 
   return (
     <>
-      <Header view={view} onView={setView} theme={settings.theme} onTheme={(theme) => patch({ theme })} onPrint={print} onIcs={downloadIcs} onShare={share} />
+      <Header view={view} onView={setView} theme={settings.theme} onTheme={(theme) => patch({ theme })} onPrint={print} onIcs={downloadIcs} onShare={share} onTour={() => setTourOpen(true)} />
       <main className="container">
         <Controls settings={settings} patch={patch} query={query} onQuery={setQuery} active={active.length} total={filtered.length} />
 
         {view !== 'print' && (
-          <section className="hero-grid">
-            <Countdown state={state} />
-            <Stats state={state} />
-          </section>
+          <>
+            <p className="greeting"><span aria-hidden>{hello.icon}</span> <strong>{hello.text}!</strong> Here’s what’s coming up in {state}.</p>
+            <section className="hero-grid" data-tour="hero">
+              <Countdown state={state} />
+              <Stats state={state} />
+            </section>
+          </>
         )}
 
         {view === 'interactive' && (
@@ -91,7 +99,7 @@ export function App() {
             <SubscribeCard state={state} cats={feedCats} excluded={disabled} onToast={show} />
             <SyncBar queue={queue} active={active} target={settings.target} paceMs={paceMs} onPace={setPaceMs} onToast={show} />
             <section className="workspace">
-              <div className="card">
+              <div className="card" data-tour="grid">
                 <div className="card-header">
                   <div>
                     <div className="card-title">2027 Interactive Year Grid</div>
@@ -132,6 +140,7 @@ export function App() {
       </main>
       <footer className="footer">Dates are tentative until officially gazetted — religious holidays depend on moon sighting. Built for Malaysia 2027.</footer>
       <Toast message={message} />
+      <Tour open={tourOpen} state={state} onState={(s) => patch({ state: s })} onView={setView} onClose={(done) => { setTourOpen(false); if (done) show('You’re all set — enjoy 2027! 🎉'); }} />
     </>
   );
 }

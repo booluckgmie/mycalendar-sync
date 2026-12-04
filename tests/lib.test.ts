@@ -167,3 +167,18 @@ describe('settings', () => {
     expect(s.toggles).toMatchObject({ public: true, leave: true, school: false, personal: false });
   });
 });
+
+describe('friendly touches', () => {
+  it('maps holidays to emoji with a safe fallback', async () => {
+    const { emojiFor } = await import('../src/lib/emoji');
+    expect(emojiFor('Deepavali')).toBe('🪔');
+    expect(emojiFor('Chinese New Year (Day 1)')).toBe('🏮');
+    expect(emojiFor('Something unknown')).toBe('📅');
+  });
+  it('greets by Malaysia local time (UTC+8)', async () => {
+    const { greeting } = await import('../src/lib/emoji');
+    expect(greeting(new Date('2027-01-01T00:00:00Z')).text).toBe('Selamat pagi'); // 08:00 MYT
+    expect(greeting(new Date('2027-01-01T09:00:00Z')).text).toBe('Selamat petang'); // 17:00 MYT
+    expect(greeting(new Date('2027-01-01T16:00:00Z')).text).toBe('Selamat malam'); // 00:00 MYT
+  });
+});

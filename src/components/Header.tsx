@@ -1,4 +1,5 @@
 import type { ThemeMode, ViewMode } from '../types';
+import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
   view: ViewMode;
@@ -8,12 +9,10 @@ interface Props {
   onPrint: () => void;
   onIcs: () => void;
   onShare: () => void;
+  onTour: () => void;
 }
 
-const NEXT_THEME: Record<ThemeMode, ThemeMode> = { system: 'light', light: 'dark', dark: 'system' };
-const THEME_ICON: Record<ThemeMode, string> = { system: '🖥️ Auto', light: '☀️ Light', dark: '🌙 Dark' };
-
-export function Header({ view, onView, theme, onTheme, onPrint, onIcs, onShare }: Props) {
+export function Header({ view, onView, theme, onTheme, onPrint, onIcs, onShare, onTour }: Props) {
   const tabs: [ViewMode, string][] = [['interactive', 'Interactive 2027'], ['planner', 'Leave Planner'], ['print', 'Print Studio']];
   return (
     <header className="topbar">
@@ -25,7 +24,7 @@ export function Header({ view, onView, theme, onTheme, onPrint, onIcs, onShare }
             <div className="brand-sub">Holidays · KPM school calendar · Leave planner</div>
           </div>
         </div>
-        <div className="mode-switch" role="tablist" aria-label="View">
+        <div className="mode-switch" role="tablist" aria-label="View" data-tour="tabs">
           {tabs.map(([id, label]) => (
             <button key={id} type="button" role="tab" aria-selected={view === id} className={`mode-btn${view === id ? ' active' : ''}`} onClick={() => onView(id)}>
               {label}
@@ -33,10 +32,11 @@ export function Header({ view, onView, theme, onTheme, onPrint, onIcs, onShare }
           ))}
         </div>
         <div className="header-actions">
-          <button type="button" className="btn" onClick={() => onTheme(NEXT_THEME[theme])} aria-label="Change theme">{THEME_ICON[theme]}</button>
-          <button type="button" className="btn" onClick={onShare}>🔗 Share</button>
-          <button type="button" className="btn" onClick={onIcs}>⬇ .ICS</button>
-          <button type="button" className="btn btn-gold" onClick={onPrint}>🖨 Print / PDF</button>
+          <ThemeToggle theme={theme} onTheme={onTheme} />
+          <button type="button" className="btn" onClick={onTour} title="Show the quick tour again">❓ Quick tour</button>
+          <button type="button" className="btn" onClick={onShare} title="Copy a link that opens with your settings">🔗 Share</button>
+          <button type="button" className="btn" onClick={onIcs} title="Download a calendar file (.ics) for any calendar app">⬇ Download</button>
+          <button type="button" className="btn btn-gold" onClick={onPrint} data-tour="print" title="Print or save a yearly planner as PDF">🖨 Print</button>
         </div>
       </div>
     </header>

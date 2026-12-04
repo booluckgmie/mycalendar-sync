@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { YEAR, formatRange, isIsoDate } from '../lib/dates';
 import { CAT_META } from '../lib/events';
+import { emojiFor } from '../lib/emoji';
 import { TARGET_LABEL } from '../lib/syncUrls';
 import type { useSyncQueue } from '../hooks/useSyncQueue';
 import type { CalEvent, SyncTarget } from '../types';
@@ -38,7 +39,7 @@ export function EventPanel({ events, disabled, target, queue, focusedDate, onCle
   };
 
   return (
-    <div className="card">
+    <div className="card" data-tour="events">
       <div className="card-header">
         <div>
           <div className="card-title">Dates &amp; Sync Queue</div>
@@ -72,7 +73,7 @@ export function EventPanel({ events, disabled, target, queue, focusedDate, onCle
                   <input type="checkbox" className="ev-check" checked={on} onChange={() => onToggle(ev.id)} aria-label={`Include ${ev.title}`} />
                   <div>
                     <div className="ev-date">{formatRange(ev.start, ev.end)}</div>
-                    <div className="ev-title">{ev.title}</div>
+                    <div className="ev-title"><span aria-hidden className="ev-emoji">{emojiFor(ev.title)}</span> {ev.title}</div>
                     <div className="ev-meta">
                       <span className={`pill pill-${ev.cat}`}>{CAT_META[ev.cat].label}</span>
                       <span className={`sync-badge ${st ?? ''}`}>{label}</span>

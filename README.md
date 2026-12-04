@@ -10,7 +10,10 @@ Malaysia 2027 public holidays, KPM school calendar, smart leave planner, print s
 - **Guided calendar sync** — one click per event opens a pre-filled Google / Outlook / M365 form (reliable; pop-up-safe), plus an optional timed auto mode.
 - **Standards-compliant `.ics` export** — RFC 5545 escaping and line folding.
 - **Print studio** — 4 templates, A4 print CSS, always-light output.
-- Dark mode, shareable links (`?s=Kedah&t=heritage`), settings persisted in `localStorage`, keyboard `/` to search.
+- **Always-visible Light · Auto · Dark switch** in the header (saved, applied before first paint — no flash; Auto follows the device).
+- **First-visit guided tour** in plain language: 9 steps with a spotlight on each part of the page, a state picker, keyboard + mobile friendly, replay any time from **❓ Quick tour**.
+- Friendly touches: Bahasa Malaysia greeting by time of day, holiday emoji, hover animations, confetti when the tour finishes (respects reduced-motion).
+- Shareable links (`?s=Kedah&t=heritage`), settings persisted in `localStorage`, keyboard `/` to search.
 
 ## Folder structure
 ```
@@ -21,7 +24,7 @@ mycalendar-sync/
 ├── legacy/                       # original single-file HTML prototype
 ├── public/                       # favicon, manifest, robots.txt
 ├── src/
-│   ├── components/               # Header, Controls, Countdown, Stats, MonthGrid,
+│   ├── components/               # Header, ThemeToggle, Tour, Controls, Countdown, Stats, MonthGrid,
 │   │                             # EventPanel, SyncBar, SubscribeCard, LeavePlanner,
 │   │                             # PrintSheet, Toast
 │   ├── data/                     # events.ts (2027 dataset), states.ts

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useNow } from '../hooks/useNow';
 import { formatDate, todayInMalaysia } from '../lib/dates';
 import { holidaysFor } from '../lib/events';
+import { emojiFor } from '../lib/emoji';
 
 export function Countdown({ state }: { state: string }) {
   const now = useNow(1000);
@@ -30,7 +31,7 @@ export function Countdown({ state }: { state: string }) {
   return (
     <div className="card countdown">
       <div className="eyebrow">{happeningNow ? 'Happening today' : `Next holiday in ${state}`}</div>
-      <div className="cd-title">{next.title}</div>
+      <div className="cd-title"><span aria-hidden>{emojiFor(next.title)}</span> {next.title}</div>
       <div className="card-sub">{formatDate(next.start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
       {!happeningNow && (
         <div className="cd-clock" aria-label={`${parts[0][0]} days until ${next.title}`}>

@@ -48,7 +48,7 @@ export function Controls({ settings, patch, query, onQuery, active, total }: Pro
           <label className="field-label" htmlFor="owner">Calendar owner / header title</label>
           <input id="owner" type="text" value={settings.owner} maxLength={80} onChange={(e) => patch({ owner: e.target.value })} />
         </div>
-        <div className="field-box">
+        <div className="field-box" data-tour="state">
           <label className="field-label" htmlFor="state">State / Federal Territory</label>
           <select id="state" value={settings.state} onChange={(e) => patch({ state: e.target.value })}>
             {STATES.map((s) => <option key={s.name} value={s.name}>{s.label} (Group {s.group})</option>)}

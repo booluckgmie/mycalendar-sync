@@ -22,7 +22,7 @@ export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
   };
 
   return (
-    <section className="auto-sync-bar subscribe">
+    <section className="auto-sync-bar subscribe" data-tour="subscribe">
       <div className="auto-sync-top">
         <div>
           <div className="sync-status-text">📡 Live calendar feed — subscribe once, stay updated</div>
