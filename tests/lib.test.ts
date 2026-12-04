@@ -182,3 +182,14 @@ describe('friendly touches', () => {
     expect(greeting(new Date('2027-01-01T16:00:00Z')).text).toBe('Selamat malam'); // 00:00 MYT
   });
 });
+
+describe('feed origin', () => {
+  it('never hands out a login-protected or local address', async () => {
+    const { feedOrigin, PUBLIC_ORIGIN } = await import('../src/lib/config');
+    const L = (hostname: string) => ({ hostname, origin: `https://${hostname}` });
+    expect(feedOrigin(L('mycalendar-sync-git-branch-team.vercel.app'))).toBe(PUBLIC_ORIGIN);
+    expect(feedOrigin(L('mycalendar-sync-4nb878lqg-my-ketapang.vercel.app'))).toBe(PUBLIC_ORIGIN);
+    expect(feedOrigin({ hostname: 'localhost', origin: 'http://localhost:5173' })).toBe(PUBLIC_ORIGIN);
+    expect(feedOrigin(L('calendar.example.my'))).toBe('https://calendar.example.my');
+  });
+});

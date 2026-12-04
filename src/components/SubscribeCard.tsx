@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { feedOrigin } from '../lib/config';
 import { buildFeedUrlQuery } from '../lib/feed';
 import type { Category } from '../types';
 
@@ -12,10 +13,9 @@ interface Props {
 export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
   const [open, setOpen] = useState(false);
   const query = buildFeedUrlQuery({ state, cats, exclude: excluded.slice(0, 120) });
-  const httpsUrl = `${location.origin}/api/calendar.ics?${query}`;
+  const httpsUrl = `${feedOrigin(location)}/api/calendar.ics?${query}`;
   const webcal = httpsUrl.replace(/^https?:/, 'webcal:');
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
-  const isLocal = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname);
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(httpsUrl); onToast('Feed URL copied'); } catch { onToast('Copy failed — select the URL manually'); }
@@ -36,7 +36,9 @@ export function SubscribeCard({ state, cats, excluded, onToast }: Props) {
         </div>
       </div>
       {open && <input className="feed-url mono" readOnly value={httpsUrl} onFocus={(e) => e.currentTarget.select()} aria-label="Feed URL" />}
-      {isLocal && <p className="card-sub" style={{ marginTop: 8 }}>Heads up: calendar apps can’t reach <code>localhost</code>. The feed works once deployed (e.g. on Vercel); locally use <code>vercel dev</code> to test it.</p>}
+      <p className="card-sub" style={{ marginTop: 8 }}>
+        <strong>After you press the button:</strong> confirm “Add” in the Google tab. The feed shows up as its own calendar under <em>Other calendars</em> (left side) — make sure it’s ticked, and scroll to <strong>January 2027</strong>, where the first holiday is. Google can take a few minutes to a few hours to fill it in.
+      </p>
     </section>
   );
 }

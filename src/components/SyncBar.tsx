@@ -24,7 +24,7 @@ export function SyncBar({ queue, active, target, paceMs, onPace, onToast }: Prop
   let title = 'Batch sync ready';
   let sub = `Target: ${name} · ${active.length} selected events.`;
   if (total && queue.done) { title = `Completed (${queue.syncedCount}/${total} sent to ${name})`; sub = 'All queued events dispatched.'; }
-  else if (total && queue.mode === 'guided') { title = `Guided sync: ${queue.syncedCount}/${total} (${pct}%)`; sub = `Click “Open next” — each click opens event ${Math.min(queue.index + 1, total)} in ${name}. Save it there, then come back.`; }
+  else if (total && queue.mode === 'guided') { title = `Guided sync: ${queue.syncedCount}/${total} (${pct}%)`; sub = `Click “Open next”, then press SAVE in the ${name} tab — nothing is added until you do. Event ${Math.min(queue.index + 1, total)} of ${total}.`; }
   else if (total) { title = queue.paused ? `Paused (${queue.syncedCount}/${total})` : `Auto-syncing to ${name}: ${queue.syncedCount}/${total} (${pct}%)`; sub = queue.blocked ? 'Pop-up blocked — allow pop-ups for this site, then press Resume.' : 'Each event opens in its own tab.'; }
 
   const begin = () => {
