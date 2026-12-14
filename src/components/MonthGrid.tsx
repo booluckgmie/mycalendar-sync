@@ -1,4 +1,5 @@
-import { DOW_SHORT, MONTHS, YEAR, daysInMonth, isoOf } from '../lib/dates';
+import { dowShort, monthName, YEAR, daysInMonth, isoOf } from '../lib/dates';
+import { useLang } from '../i18n';
 import type { CalEvent, Category } from '../types';
 
 const PRIORITY: Category[] = ['personal', 'public', 'petronas', 'kpm-extra', 'school', 'leave'];
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function MonthGrid({ monthIndex, dateMap, weekend, variant, focusedDate, onDayClick }: Props) {
+  const { t } = useLang();
   const firstDay = new Date(Date.UTC(YEAR, monthIndex, 1)).getUTCDay();
   const total = daysInMonth(YEAR, monthIndex);
   let marked = 0;
@@ -47,16 +49,16 @@ export function MonthGrid({ monthIndex, dateMap, weekend, variant, focusedDate, 
   if (variant === 'print') {
     return (
       <div className="print-month-card">
-        <div className="print-month-title"><span>{MONTHS[monthIndex]}</span><span>{marked ? `${marked}d` : ''}</span></div>
-        <div className="dow-row">{DOW_SHORT.map((d, i) => <span key={i}>{d}</span>)}</div>
+        <div className="print-month-title"><span>{monthName(monthIndex)}</span><span>{marked ? `${marked}d` : ''}</span></div>
+        <div className="dow-row">{dowShort().map((d, i) => <span key={i}>{d}</span>)}</div>
         <div className="days-grid">{cells}</div>
       </div>
     );
   }
   return (
     <div className="mini-month">
-      <div className="mini-month-head"><span>{MONTHS[monthIndex]} {YEAR}</span><span className="mini-month-count">{marked} marked</span></div>
-      <div className="dow-row">{DOW_SHORT.map((d, i) => <span key={i}>{d}</span>)}</div>
+      <div className="mini-month-head"><span>{monthName(monthIndex)} {YEAR}</span><span className="mini-month-count">{t('{n} marked', { n: marked })}</span></div>
+      <div className="dow-row">{dowShort().map((d, i) => <span key={i}>{d}</span>)}</div>
       <div className="days-grid">{cells}</div>
     </div>
   );

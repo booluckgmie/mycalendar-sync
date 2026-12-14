@@ -4,6 +4,7 @@ import { buildDateLookup } from '../lib/events';
 import { formatRange } from '../lib/dates';
 import { CAT_META } from '../lib/events';
 import type { CalEvent, TemplateId } from '../types';
+import { useLang } from '../i18n';
 import { MonthGrid } from './MonthGrid';
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function PrintSheet({ owner, state, template, events }: Props) {
+  const { t } = useLang();
   const dateMap = useMemo(() => buildDateLookup(events), [events]);
   const weekend = weekendDays(state);
   const group = groupOf(state);
@@ -21,36 +23,36 @@ export function PrintSheet({ owner, state, template, events }: Props) {
     <div className={`sheet tpl-${template}`} id="printable-sheet">
       <div className="sheet-banner">
         <div>
-          <div className="sheet-h1">{owner.trim() || 'My 2027 Schedule'}</div>
-          <div className="sheet-meta">{state} · Malaysia 2027 Holidays, KPM School Calendar &amp; Personal Milestones</div>
+          <div className="sheet-h1">{owner.trim() || t('My 2027 Schedule')}</div>
+          <div className="sheet-meta">{state} · {t('Malaysia 2027 Holidays, KPM School Calendar & Personal Milestones')}</div>
         </div>
         <div className="sheet-year-wrap">
           <div className="sheet-year">2027</div>
-          <div className="sheet-badge">Group {group} · {group === 'A' ? 'Fri–Sat' : 'Sat–Sun'}</div>
+          <div className="sheet-badge">{t('Group {g}', { g: group })} · {t(group === 'A' ? 'Fri–Sat' : 'Sat–Sun')}</div>
         </div>
       </div>
       <div className="print-months-grid">
         {Array.from({ length: 12 }, (_, m) => <MonthGrid key={m} monthIndex={m} dateMap={dateMap} weekend={weekend} variant="print" />)}
       </div>
-      <div className="field-label" style={{ marginTop: 14 }}>Selected 2027 holidays, KPM school dates &amp; personal milestones</div>
+      <div className="field-label" style={{ marginTop: 14 }}>{t('Selected 2027 holidays, KPM school dates & personal milestones')}</div>
       <table className="print-table">
         <thead>
-          <tr><th style={{ width: 155 }}>Date</th><th>Event / holiday / school break</th><th style={{ width: 140 }}>Category</th><th>Notes</th></tr>
+          <tr><th style={{ width: 155 }}>{t('Date')}</th><th>{t('Event / holiday / school break')}</th><th style={{ width: 140 }}>{t('Category')}</th><th>{t('Notes')}</th></tr>
         </thead>
         <tbody>
-          {events.length === 0 && <tr><td colSpan={4}>No active events selected.</td></tr>}
+          {events.length === 0 && <tr><td colSpan={4}>{t('No active events selected.')}</td></tr>}
           {events.map((ev) => (
             <tr key={ev.id}>
               <td className="mono" style={{ fontSize: 11 }}>{formatRange(ev.start, ev.end)}</td>
               <td><strong>{ev.title}</strong></td>
-              <td>{CAT_META[ev.cat].label}</td>
+              <td>{t(CAT_META[ev.cat].label)}</td>
               <td>{ev.note}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="print-notes-box">
-        <strong>Personal notes &amp; reminders:</strong> Religious holiday dates (Aidilfitri, Aidiladha, Awal Muharram, Maulidur Rasul) and state replacement holidays are subject to official Malaysian government &amp; KPM announcements.
+        <strong>{t('Personal notes & reminders:')}</strong> {t('Religious holiday dates (Aidilfitri, Aidiladha, Awal Muharram, Maulidur Rasul) and state replacement holidays are subject to official Malaysian government & KPM announcements.')}
       </div>
     </div>
   );

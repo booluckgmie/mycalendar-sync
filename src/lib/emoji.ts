@@ -1,10 +1,10 @@
 const RULES: [RegExp, string][] = [
-  [/new year's day/i, '🎆'], [/chinese new year|cuti tambahan kpm: (chinese|cny)/i, '🏮'], [/aidilfitri/i, '🌙'],
-  [/haji|aidiladha|arafat/i, '🐐'], [/wesak/i, '🪷'], [/deepavali/i, '🪔'], [/christmas/i, '🎄'],
-  [/merdeka|national day|malaysia day/i, '🇲🇾'], [/thaipusam/i, '🔱'], [/labour/i, '🛠️'],
-  [/muharram|maulidur|israk|nuzul/i, '🕌'], [/gawai|kaamatan|harvest/i, '🌾'], [/good friday/i, '✝️'],
-  [/birthday|installation|sultan|raja|governor|yang di-pertuan/i, '👑'], [/federal territory|sarawak day|heritage city/i, '🏙️'],
-  [/school year begins/i, '🎒'], [/year-end/i, '🏖️'], [/break|school|kpm/i, '🏫'], [/leave tip/i, '🌴'],
+  [/new year's day|^tahun baru$/i, '🎆'], [/chinese new year|tahun baru cina|cuti tambahan kpm: (chinese|cny|tahun baru cina|selepas tahun baru cina)/i, '🏮'], [/aidilfitri/i, '🌙'],
+  [/haji|aidiladha|arafat|arafah/i, '🐐'], [/wesak/i, '🪷'], [/deepavali/i, '🪔'], [/christmas|krismas/i, '🎄'],
+  [/merdeka|national day|hari kebangsaan|malaysia day|hari malaysia/i, '🇲🇾'], [/thaipusam/i, '🔱'], [/labour|hari pekerja/i, '🛠️'],
+  [/muharram|maulidur|israk|nuzul/i, '🕌'], [/gawai|kaamatan|harvest/i, '🌾'], [/good friday|jumaat agung/i, '✝️'],
+  [/birthday|installation|sultan|raja|governor|yang di-pertuan|keputeraan|pertabalan|yang di-pertua/i, '👑'], [/federal territory|wilayah persekutuan|sarawak day|hari sarawak|heritage city|warisan dunia/i, '🏙️'],
+  [/school year begins|sesi persekolahan.*bermula/i, '🎒'], [/year-end|akhir tahun/i, '🏖️'], [/leave tip|tip cuti/i, '🌴'], [/break|school|kpm|cuti penggal|cuti pertengahan/i, '🏫'],
 ];
 
 export function emojiFor(title: string, fallback = '📅'): string {
@@ -12,11 +12,12 @@ export function emojiFor(title: string, fallback = '📅'): string {
 }
 
 /** Friendly Bahasa Malaysia greeting by Malaysia local hour. */
-export function greeting(now: Date = new Date()): { text: string; icon: string } {
+export function greeting(now: Date = new Date(), lang: 'en' | 'ms' = 'ms'): { text: string; icon: string } {
   const h = new Date(now.getTime() + 8 * 3_600_000).getUTCHours();
-  if (h < 5) return { text: 'Selamat malam', icon: '🌙' };
-  if (h < 12) return { text: 'Selamat pagi', icon: '🌤️' };
-  if (h < 15) return { text: 'Selamat tengah hari', icon: '☀️' };
-  if (h < 19) return { text: 'Selamat petang', icon: '🌇' };
-  return { text: 'Selamat malam', icon: '🌙' };
+  const ms = lang === 'ms';
+  if (h < 5) return { text: ms ? 'Selamat malam' : 'Good night', icon: '🌙' };
+  if (h < 12) return { text: ms ? 'Selamat pagi' : 'Good morning', icon: '🌤️' };
+  if (h < 15) return { text: ms ? 'Selamat tengah hari' : 'Good afternoon', icon: '☀️' };
+  if (h < 19) return { text: ms ? 'Selamat petang' : 'Good evening', icon: '🌇' };
+  return { text: ms ? 'Selamat malam' : 'Good night', icon: '🌙' };
 }

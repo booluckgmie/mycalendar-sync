@@ -4,9 +4,11 @@ import { weekendLabel } from '../data/states';
 import { expandRange, formatDate } from '../lib/dates';
 import { appliesTo, holidaysFor } from '../lib/events';
 import { naturalStats, planLeave } from '../lib/planner';
+import { useLang } from '../i18n';
 import type { CalEvent, Category } from '../types';
 
 export function Stats({ state, planCats, custom }: { state: string; planCats: Category[]; custom: CalEvent[] }) {
+  const { t } = useLang();
   const s = useMemo(() => {
     const holidays = holidaysFor(state).length;
     const schoolDays = new Set(
@@ -19,11 +21,11 @@ export function Stats({ state, planCats, custom }: { state: string; planCats: Ca
   }, [state, planCats, custom]);
 
   const tiles: [string, string, string][] = [
-    [String(s.holidays), 'public holidays', `Weekend: ${weekendLabel(state)}`],
-    [String(s.schoolDays), 'school-break days', 'KPM term breaks'],
-    [`${s.nat.longestStreak}d`, 'longest natural break', `from ${formatDate(s.nat.longestStart)}`],
-    [`${s.nat.longWeekends}`, 'long weekends', '3+ days, no leave needed'],
-    [`${s.plan.totalDaysOff}d`, 'off for 10 leave days', `${(s.plan.totalDaysOff / Math.max(1, s.plan.leaveUsed)).toFixed(1)}× return`],
+    [String(s.holidays), t('public holidays'), t('Weekend: {w}', { w: t(weekendLabel(state)) })],
+    [String(s.schoolDays), t('school-break days'), t('KPM term breaks')],
+    [t('{n}d', { n: s.nat.longestStreak }), t('longest natural break'), t('from {date}', { date: formatDate(s.nat.longestStart) })],
+    [`${s.nat.longWeekends}`, t('long weekends'), t('3+ days, no leave needed')],
+    [t('{n}d', { n: s.plan.totalDaysOff }), t('off for 10 leave days'), t('{x}× return', { x: (s.plan.totalDaysOff / Math.max(1, s.plan.leaveUsed)).toFixed(1) })],
   ];
 
   return (

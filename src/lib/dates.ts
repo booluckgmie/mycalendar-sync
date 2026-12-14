@@ -1,6 +1,18 @@
 export const YEAR = 2027;
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-export const DOW_SHORT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+export type DateLang = 'en' | 'ms';
+let locale = 'en-MY';
+let dateLang: DateLang = 'en';
+/** Set by the language provider; all display formatting follows it. */
+export function setDateLocale(lang: DateLang): void {
+  dateLang = lang;
+  locale = lang === 'ms' ? 'ms-MY' : 'en-MY';
+}
+
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+export const monthName = (i: number): string => (dateLang === 'ms' ? MONTHS_MS : MONTHS_EN)[i];
+/** Sunday-first single letters: S M T W T F S / A I S R K J S. */
+export const dowShort = (): string[] => (dateLang === 'ms' ? ['A', 'I', 'S', 'R', 'K', 'J', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S']);
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -46,8 +58,8 @@ export function isIsoDate(v: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(v) && toIso(parseIso(v)) === v;
 }
 
-export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }): string {
-  return new Intl.DateTimeFormat('en-MY', { ...opts, timeZone: 'UTC' }).format(parseIso(iso));
+export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' }, lang?: DateLang): string {
+  return new Intl.DateTimeFormat(lang ? (lang === 'ms' ? 'ms-MY' : 'en-MY') : locale, { ...opts, timeZone: 'UTC' }).format(parseIso(iso));
 }
 
 export function formatRange(start: string, end: string): string {

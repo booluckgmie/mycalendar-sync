@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { MONTHS, YEAR, daysInMonth, formatDate, isoOf } from '../lib/dates';
+import { YEAR, daysInMonth, formatDate, isoOf, monthName } from '../lib/dates';
+import { useLang } from '../i18n';
 import { CAT_META } from '../lib/events';
 import { MAX_TRIP_LENGTH, PLAN_CATS, findBridges, makeOffDay, planLeave, type Bridge } from '../lib/planner';
 import { ideasFor } from '../lib/trips';
@@ -21,11 +22,15 @@ interface Props {
 
 const range = (b: Bridge) => `${formatDate(b.start)} → ${formatDate(b.end)}`;
 
-function toEvent(b: Bridge, title: string): CalEvent {
-  return { id: `plan-${b.start}-${b.end}`, title, start: b.start, end: b.end, cat: 'personal', states: 'ALL', note: `Leave on ${b.leaveDates.join(', ')}.` };
+function toEvent(b: Bridge, title: string, note: string): CalEvent {
+  return { id: `plan-${b.start}-${b.end}`, title, start: b.start, end: b.end, cat: 'personal', states: 'ALL', note: note };
 }
 
 export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, custom, target, existingIds, onAddPersonal, onToast }: Props) {
+  const { t } = useLang();
+  const translateHoliday = (h: string) => t(h);
+  const noteFor = (b: Bridge) => t('Leave on {dates}.', { dates: b.leaveDates.join(', ') });
+  const breakTitle = (b: Bridge) => t('🌴 {n}-day break (leave {c}d)', { n: b.length, c: b.cost });
   const opts = useMemo(() => ({ cats: planCats, custom }), [planCats, custom]);
   const plan = useMemo(() => planLeave(state, budget, opts), [state, budget, opts]);
   const isOff = useMemo(() => makeOffDay(state, opts), [state, opts]);
@@ -47,9 +52,9 @@ export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, cu
 
   const addPlan = () => {
     const fresh = plan.breaks.filter((b) => !existingIds.has(`plan-${b.start}-${b.end}`));
-    if (!fresh.length) return onToast('Plan already on your calendar.');
-    onAddPersonal(fresh.map((b) => toEvent(b, `🌴 ${b.length}-day break (leave ${b.cost}d)`)));
-    onToast(`Added ${fresh.length} breaks as personal dates`);
+    if (!fresh.length) return onToast(t('Plan already on your calendar.'));
+    onAddPersonal(fresh.map((b) => toEvent(b, breakTitle(b), noteFor(b))));
+    onToast(t('Added {n} breaks as personal dates', { n: fresh.length }));
   };
 
   return (
@@ -57,68 +62,68 @@ export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, cu
       <div className="card planner-card">
         <div className="card-header">
           <div>
-            <div className="card-title">Smart Leave Planner · {state}</div>
-            <div className="card-sub">Finds the best bridge days between weekends and the days off you choose below, for your leave budget.</div>
+            <div className="card-title">{t('Smart Leave Planner · {state}', { state })}</div>
+            <div className="card-sub">{t('Finds the best bridge days between weekends and the days off you choose below, for your leave budget.')}</div>
           </div>
-          <button type="button" className="btn btn-gold" onClick={surprise}>🎲 Surprise me</button>
+          <button type="button" className="btn btn-gold" onClick={surprise}>🎲 {t('Surprise me')}</button>
         </div>
 
         <div className="feed-body">
           <div className="budget-row">
-            <label htmlFor="budget" className="field-label">Annual leave to spend: <strong>{budget} day{budget > 1 ? 's' : ''}</strong></label>
+            <label htmlFor="budget" className="field-label">{t('Annual leave to spend:')} <strong>{budget > 1 ? t('{n} days', { n: budget }) : t('{n} day', { n: budget })}</strong></label>
             <input id="budget" type="range" min={1} max={20} value={budget} onChange={(e) => onBudget(Number(e.target.value))} />
           </div>
 
           <div className="plan-counts" data-testid="plan-counts">
-            <span className="field-label">Count as days off:</span>
+            <span className="field-label">{t('Count as days off:')}</span>
             <div className="cat-pills">
               {PLAN_CATS.map((c) => (
                 <label key={c} className="cat-pill">
                   <input type="checkbox" checked={planCats.includes(c)} onChange={(e) => onPlanCats(e.target.checked ? [...planCats, c] : planCats.filter((x) => x !== c))} />
-                  {CAT_META[c].label}
+                  {t(CAT_META[c].label)}
                 </label>
               ))}
             </div>
-            <p className="card-sub">Weekends always count. Tick KPM school break or Cuti Tambahan KPM if you’re a parent or teacher, PETRONAS if you’re PET staff, and Personal Date to include your own dates (trips added by the planner are ignored). Leave Combo is the planner’s own result, so it isn’t an input.</p>
+            <p className="card-sub">{t('Weekends always count. Tick KPM school break or Cuti Tambahan KPM if you’re a parent or teacher, PETRONAS if you’re PET staff, and Personal Date to include your own dates (trips added by the planner are ignored). Leave Combo is the planner’s own result, so it isn’t an input.')}</p>
           </div>
 
           <div className="plan-summary" data-testid="plan-summary">
-            <div><strong>{plan.totalDaysOff}</strong><span>days off in {plan.breaks.length} breaks</span></div>
-            <div><strong>{plan.leaveUsed}</strong><span>leave days used</span></div>
-            <div><strong>{roi ? `${roi.toFixed(1)}×` : '—'}</strong><span>return on leave</span></div>
+            <div><strong>{plan.totalDaysOff}</strong><span>{t('days off in {n} breaks', { n: plan.breaks.length })}</span></div>
+            <div><strong>{plan.leaveUsed}</strong><span>{t('leave days used')}</span></div>
+            <div><strong>{roi ? `${roi.toFixed(1)}×` : '—'}</strong><span>{t('return on leave')}</span></div>
           </div>
 
           {roll && idea && (
             <div className="surprise" data-testid="surprise">
-              <div className="eyebrow">🎲 Your surprise getaway</div>
-              <div className="cd-title">{idea.title}</div>
-              <p className="card-sub">{idea.why}</p>
-              <p><strong>{roll.b.length} days</strong> · {range(roll.b)} · only <strong>{roll.b.cost}</strong> leave day{roll.b.cost > 1 ? 's' : ''} ({roll.b.leaveDates.map((d) => formatDate(d)).join(', ')})</p>
+              <div className="eyebrow">🎲 {t('Your surprise getaway')}</div>
+              <div className="cd-title">{t(idea.title)}</div>
+              <p className="card-sub">{t(idea.why)}</p>
+              <p><strong>{t('{n} days', { n: roll.b.length })}</strong> · {range(roll.b)} · {t('only')} <strong>{roll.b.cost}</strong> {roll.b.cost > 1 ? t('leave days') : t('leave day')} ({roll.b.leaveDates.map((d) => formatDate(d)).join(', ')})</p>
               <div className="sync-controls">
-                <button type="button" className="btn btn-primary" onClick={() => { onAddPersonal([toEvent(roll.b, `✈️ ${idea.title}`)]); onToast('Trip added to your dates'); }}>Add to my dates</button>
-                <a className="btn" target="_blank" rel="noopener noreferrer" href={buildSyncUrl(toEvent(roll.b, `✈️ ${idea.title}`), target)}>Open in {TARGET_LABEL[target].short}</a>
-                <button type="button" className="btn" onClick={surprise}>Roll again</button>
+                <button type="button" className="btn btn-primary" onClick={() => { onAddPersonal([toEvent(roll.b, `✈️ ${t(idea.title)}`, noteFor(roll.b))]); onToast(t('Trip added to your dates')); }}>{t('Add to my dates')}</button>
+                <a className="btn" target="_blank" rel="noopener noreferrer" href={buildSyncUrl(toEvent(roll.b, `✈️ ${t(idea.title)}`, noteFor(roll.b)), target)}>{t('Open in {name}', { name: TARGET_LABEL[target].short })}</a>
+                <button type="button" className="btn" onClick={surprise}>{t('Roll again')}</button>
               </div>
             </div>
           )}
 
-          <div className="ribbon" aria-label="Year at a glance">
-            {MONTHS.map((m, mi) => (
-              <div key={m} className="ribbon-row">
-                <span className="ribbon-label">{m.slice(0, 3)}</span>
+          <div className="ribbon" aria-label={t('Year at a glance')}>
+            {Array.from({ length: 12 }, (_, mi) => (
+              <div key={mi} className="ribbon-row">
+                <span className="ribbon-label">{monthName(mi).slice(0, 3)}</span>
                 <div className="ribbon-cells">
                   {Array.from({ length: daysInMonth(YEAR, mi) }, (_, i) => {
                     const iso = isoOf(YEAR, mi, i + 1);
                     const cls = leaveSet.has(iso) ? 'leave' : isOff(iso) ? 'off' : 'work';
-                    return <span key={iso} className={`ribbon-cell ${cls}`} title={`${iso}${cls === 'leave' ? ' · take leave' : cls === 'off' ? ' · day off' : ''}`} />;
+                    return <span key={iso} className={`ribbon-cell ${cls}`} title={`${iso}${cls === 'leave' ? t(' · take leave') : cls === 'off' ? t(' · day off') : ''}`} />;
                   })}
                 </div>
               </div>
             ))}
             <div className="legend">
-              <span><i className="ribbon-cell work" /> workday</span>
-              <span><i className="ribbon-cell off" /> weekend / day off</span>
-              <span><i className="ribbon-cell leave" /> take leave</span>
+              <span><i className="ribbon-cell work" /> {t('workday')}</span>
+              <span><i className="ribbon-cell off" /> {t('weekend / day off')}</span>
+              <span><i className="ribbon-cell leave" /> {t('take leave')}</span>
             </div>
           </div>
         </div>
@@ -127,27 +132,27 @@ export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, cu
       <div className="card">
         <div className="card-header">
           <div>
-            <div className="card-title">Your optimal breaks</div>
-            <div className="card-sub">In date order · weekends follow your state (Fri–Sat in Kedah, Kelantan &amp; Terengganu).</div>
+            <div className="card-title">{t('Your optimal breaks')}</div>
+            <div className="card-sub">{t('In date order · weekends follow your state (Fri–Sat in Kedah, Kelantan & Terengganu).')}</div>
           </div>
-          <button type="button" className="btn btn-primary" onClick={addPlan} disabled={!plan.breaks.length}>Add all to my dates</button>
+          <button type="button" className="btn btn-primary" onClick={addPlan} disabled={!plan.breaks.length}>{t('Add all to my dates')}</button>
         </div>
         <div className="feed-body">
           <div className="event-list" style={{ maxHeight: 'none' }}>
-            {plan.breaks.length === 0 && <p className="card-sub">No bridge opportunities fit this budget.</p>}
+            {plan.breaks.length === 0 && <p className="card-sub">{t('No bridge opportunities fit this budget.')}</p>}
             {plan.breaks.map((b) => (
               <div key={b.start} className="ev-item" data-testid="break">
                 <div>
                   <div className="ev-date">{range(b)}</div>
-                  <div className="ev-title">{b.length} days off for {b.cost} leave day{b.cost > 1 ? 's' : ''}</div>
+                  <div className="ev-title">{b.cost > 1 ? t('{n} days off for {c} leave days', { n: b.length, c: b.cost }) : t('{n} days off for {c} leave day', { n: b.length, c: b.cost })}</div>
                   <div className="ev-meta">
-                    <span className="pill pill-leave">Take: {b.leaveDates.map((d) => formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' })).join(' & ')}</span>
-                    <span className="card-sub">{b.holidays.length ? b.holidays.join(' + ') : 'Weekends'}</span>
+                    <span className="pill pill-leave">{t('Take:')} {b.leaveDates.map((d) => formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' })).join(' & ')}</span>
+                    <span className="card-sub">{b.holidays.length ? b.holidays.map((h) => translateHoliday(h)).join(' + ') : t('Weekends')}</span>
                   </div>
                 </div>
                 <div className="ev-actions">
-                  <button type="button" className="mini-btn" onClick={() => { onAddPersonal([toEvent(b, `🌴 ${b.length}-day break (leave ${b.cost}d)`)]); onToast('Break added to your dates'); }} disabled={existingIds.has(`plan-${b.start}-${b.end}`)}>
-                    {existingIds.has(`plan-${b.start}-${b.end}`) ? 'Added' : '+ Add'}
+                  <button type="button" className="mini-btn" onClick={() => { onAddPersonal([toEvent(b, breakTitle(b), noteFor(b))]); onToast(t('Break added to your dates')); }} disabled={existingIds.has(`plan-${b.start}-${b.end}`)}>
+                    {existingIds.has(`plan-${b.start}-${b.end}`) ? t('Added') : t('+ Add')}
                   </button>
                 </div>
               </div>

@@ -4,6 +4,7 @@ import { ALL_CATEGORIES, CAT_META } from '../lib/events';
 import { TARGET_LABEL } from '../lib/syncUrls';
 import type { Category, SyncTarget, TemplateId } from '../types';
 import type { Settings } from '../lib/settings';
+import { useLang } from '../i18n';
 
 export const TEMPLATES: { id: TemplateId; name: string; tag: string; sub: string; swatches: [string, string, string] }[] = [
   { id: 'nordic', name: 'Executive Nordic', tag: 'Clean Swiss', sub: 'Crisp slate & teal layout for desk/wall planning.', swatches: ['#0f766e', '#f0fdfa', '#0f172a'] },
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function Controls({ settings, patch, query, onQuery, active, total }: Props) {
+  const { t } = useLang();
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,46 +39,46 @@ export function Controls({ settings, patch, query, onQuery, active, total }: Pro
     <section className="pref-panel">
       <div className="pref-top">
         <div>
-          <h1 className="pref-heading">Malaysia 2027 Calendar &amp; Leave Planner</h1>
-          <p className="pref-desc">Pick your state, see exactly which holidays and school breaks apply, plan leave around long weekends, then sync, subscribe or print.</p>
+          <h1 className="pref-heading">{t('Malaysia 2027 Calendar & Leave Planner')}</h1>
+          <p className="pref-desc">{t('Pick your state, see exactly which holidays and school breaks apply, plan leave around long weekends, then sync, subscribe or print.')}</p>
         </div>
-        <div className="badge-group" data-testid="group-badge">KPM Group {group} ({settings.state}) · {weekendLabel(settings.state)} weekend</div>
+        <div className="badge-group" data-testid="group-badge">{t('KPM Group {group} ({state}) · {weekend} weekend', { group, state: settings.state, weekend: t(weekendLabel(settings.state)) })}</div>
       </div>
 
       <div className="controls-grid">
         <div className="field-box">
-          <label className="field-label" htmlFor="owner">Calendar owner / header title</label>
+          <label className="field-label" htmlFor="owner">{t('Calendar owner / header title')}</label>
           <input id="owner" type="text" value={settings.owner} maxLength={80} onChange={(e) => patch({ owner: e.target.value })} />
         </div>
         <div className="field-box" data-tour="state">
-          <label className="field-label" htmlFor="state">State / Federal Territory</label>
+          <label className="field-label" htmlFor="state">{t('State / Federal Territory')}</label>
           <select id="state" value={settings.state} onChange={(e) => patch({ state: e.target.value })}>
-            {STATES.map((s) => <option key={s.name} value={s.name}>{s.label} (Group {s.group})</option>)}
+            {STATES.map((s) => <option key={s.name} value={s.name}>{s.label} ({t('Group {g}', { g: s.group })})</option>)}
           </select>
         </div>
         <div className="field-box">
-          <label className="field-label" htmlFor="target">Calendar sync target</label>
+          <label className="field-label" htmlFor="target">{t('Calendar sync target')}</label>
           <select id="target" value={settings.target} onChange={(e) => patch({ target: e.target.value as SyncTarget })}>
-            {(Object.keys(TARGET_LABEL) as SyncTarget[]).map((t) => <option key={t} value={t}>{TARGET_LABEL[t].long}</option>)}
+            {(Object.keys(TARGET_LABEL) as SyncTarget[]).map((k) => <option key={k} value={k}>{TARGET_LABEL[k].long}</option>)}
           </select>
         </div>
         <div className="field-box">
-          <label className="field-label" htmlFor="search">Filter events <kbd>/</kbd></label>
-          <input id="search" ref={search} type="text" value={query} placeholder="Search Raya, Wesak, Penggal, Merdeka…" onChange={(e) => onQuery(e.target.value)} />
+          <label className="field-label" htmlFor="search">{t('Filter events')} <kbd>/</kbd></label>
+          <input id="search" ref={search} type="text" value={query} placeholder={t('Search Raya, Wesak, Penggal, Merdeka…')} onChange={(e) => onQuery(e.target.value)} />
         </div>
       </div>
 
       <div className="template-strip">
-        <div className="field-label">Template (interactive &amp; print)</div>
+        <div className="field-label">{t('Template (interactive & print)')}</div>
         <div className="template-grid">
-          {TEMPLATES.map((t) => (
-            <button key={t.id} type="button" className={`tpl-card${settings.template === t.id ? ' selected' : ''}`} aria-pressed={settings.template === t.id} onClick={() => patch({ template: t.id })}>
+          {TEMPLATES.map((tpl) => (
+            <button key={tpl.id} type="button" className={`tpl-card${settings.template === tpl.id ? ' selected' : ''}`} aria-pressed={settings.template === tpl.id} onClick={() => patch({ template: tpl.id })}>
               <div className="tpl-swatch-row">
-                <div className="tpl-swatches">{t.swatches.map((c) => <span key={c} className="swatch" style={{ background: c }} />)}</div>
-                <span className="tpl-tag">{t.tag}</span>
+                <div className="tpl-swatches">{tpl.swatches.map((c) => <span key={c} className="swatch" style={{ background: c }} />)}</div>
+                <span className="tpl-tag">{t(tpl.tag)}</span>
               </div>
-              <div className="tpl-name">{t.name}</div>
-              <div className="tpl-sub">{t.sub}</div>
+              <div className="tpl-name">{tpl.name}</div>
+              <div className="tpl-sub">{t(tpl.sub)}</div>
             </button>
           ))}
         </div>
@@ -87,13 +89,13 @@ export function Controls({ settings, patch, query, onQuery, active, total }: Pro
           {ALL_CATEGORIES.map((c: Category) => (
             <label key={c} className="cat-pill">
               <input type="checkbox" checked={settings.toggles[c]} onChange={(e) => patch({ toggles: { ...settings.toggles, [c]: e.target.checked } })} />
-              {CAT_META[c].label}
+              {t(CAT_META[c].label)}
             </label>
           ))}
         </div>
         <div className="kpi-strip" data-testid="kpi">
-          <span>Active: <strong>{active}</strong> / {total}</span>
-          <span>Template: <strong>{settings.template.toUpperCase()}</strong></span>
+          <span>{t('Active:')} <strong>{active}</strong> / {total}</span>
+          <span>{t('Template:')} <strong>{settings.template.toUpperCase()}</strong></span>
         </div>
       </div>
     </section>

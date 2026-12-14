@@ -1,5 +1,7 @@
 import { BASE_EVENTS } from '../data/events.js';
 import { weekendDays } from '../data/states.js';
+import { translate, type Lang } from '../i18n/lang.js';
+import { MS } from '../i18n/ms.js';
 import type { CalEvent, Category } from '../types.js';
 import { YEAR, addDays, daysBetween, dow, expandRange, formatDate } from './dates.js';
 
@@ -33,6 +35,8 @@ export interface OffOptions {
   cats?: Category[];
   /** The user's own dates; used when 'personal' is in `cats`. Planner-made trips (plan-*) are ignored. */
   custom?: CalEvent[];
+  /** language of generated titles / notes (leaveTipEvents only) */
+  lang?: Lang;
 }
 
 /** Categories the planner can treat as days off. */
@@ -140,16 +144,20 @@ export function bridgeLabel(b: Bridge): string {
 
 /** Computed "1-Day Leave Tip" events for the Leave Combo category. */
 export function leaveTipEvents(state: string, opts: OffOptions = {}): CalEvent[] {
+  const lang = opts.lang ?? 'en';
+  const tr = (en: string, p?: Record<string, string | number>) => translate(lang, MS, en, p);
   return findBridges(state, 1, opts).map((b) => {
     const d = b.leaveDates[0];
+    const day = formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' }, lang);
+    const names = b.holidays.map((h) => tr(h)).join(', ');
     return {
       id: `lv-${d}`,
-      title: `1-Day Leave Tip: ${b.length}-Day Break (Take ${formatDate(d, { weekday: 'short', day: 'numeric', month: 'short' })})`,
+      title: tr('1-Day Leave Tip: {n}-Day Break (Take {d})', { n: b.length, d: day }),
       start: d,
       end: d,
       cat: 'leave' as const,
       states: 'ALL' as const,
-      note: `${formatDate(b.start)} → ${formatDate(b.end)}${b.holidays.length ? ` · includes ${b.holidays.join(', ')}` : ''}.`,
+      note: `${formatDate(b.start, undefined, lang)} → ${formatDate(b.end, undefined, lang)}${b.holidays.length ? tr(' · includes {names}', { names }) : ''}.`,
     };
   });
 }

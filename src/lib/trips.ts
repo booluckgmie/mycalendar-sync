@@ -2,6 +2,8 @@ import type { Bridge } from './planner.js';
 
 interface Idea { title: string; why: string }
 
+export const ALL_IDEAS = (): Idea[] => [...SHORT, ...MEDIUM, ...LONG];
+
 const SHORT: Idea[] = [
   { title: 'Langkawi island hop', why: 'Duty-free shopping, mangrove tours and a cable-car view.' },
   { title: 'Penang food crawl', why: 'Char kuey teow, assam laksa and street art in George Town.' },

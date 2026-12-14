@@ -17,6 +17,7 @@ import { useNow } from './hooks/useNow';
 import { greeting } from './lib/emoji';
 import { useSettings } from './hooks/useSettings';
 import { useSyncQueue } from './hooks/useSyncQueue';
+import { useLang } from './i18n';
 import { useToast } from './hooks/useToast';
 import { eventSpansDate, buildDateLookup, filterEvents, ALL_CATEGORIES, CAT_META } from './lib/events';
 import { buildIcs, icsFileName } from './lib/ics';
@@ -30,14 +31,15 @@ export function App() {
   const [query, setQuery] = useState('');
   const [focusedDate, setFocusedDate] = useState<string | null>(null);
   const [paceMs, setPaceMs] = useState(1200);
+  const { t, lang } = useLang();
   const { message, show } = useToast();
   const [tourOpen, setTourOpen] = useState(() => !hasSeenTour());
-  const hello = greeting(useNow(60_000));
+  const hello = greeting(useNow(60_000), lang);
   const queue = useSyncQueue(settings.target, paceMs);
 
   const { state, toggles, custom, disabled } = settings;
   const disabledSet = useMemo(() => new Set(disabled), [disabled]);
-  const filtered = useMemo(() => filterEvents({ state, toggles, query, custom, planCats: settings.planCats }), [state, toggles, query, custom, settings.planCats]);
+  const filtered = useMemo(() => filterEvents({ state, toggles, query, custom, planCats: settings.planCats, lang }), [state, toggles, query, custom, settings.planCats, lang]);
   const active = useMemo(() => filtered.filter((e) => !disabledSet.has(e.id)), [filtered, disabledSet]);
   const dateMap = useMemo(() => buildDateLookup(active), [active]);
   const weekend = useMemo(() => weekendDays(state), [state]);
@@ -58,8 +60,8 @@ export function App() {
   const existingIds = useMemo(() => new Set(custom.map((e) => e.id)), [custom]);
 
   const downloadXlsx = () => {
-    if (!active.length) return show('Select at least one event first.');
-    const blob = new Blob([buildSheetXlsx(settings.owner, state, active)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    if (!active.length) return show(t('Select at least one event first.'));
+    const blob = new Blob([buildSheetXlsx(settings.owner, state, active, t)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = sheetFileName(state);
@@ -67,11 +69,11 @@ export function App() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    show(`Exported ${active.length} events to Excel`);
+    show(t('Exported {n} events to Excel', { n: active.length }));
   };
 
   const downloadIcs = () => {
-    if (!active.length) return show('Select at least one event first.');
+    if (!active.length) return show(t('Select at least one event first.'));
     const blob = new Blob([buildIcs(active, { calendarName: `${settings.owner || 'MYCal'} · 2027` })], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -81,7 +83,7 @@ export function App() {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    show(`Exported ${active.length} events (.ics)`);
+    show(t('Exported {n} events (.ics)', { n: active.length }));
   };
 
   const print = () => {
@@ -91,7 +93,7 @@ export function App() {
 
   const share = async () => {
     const url = `${location.origin}${location.pathname}?${shareQuery(settings)}`;
-    try { await navigator.clipboard.writeText(url); show('Link copied — it opens with your state, template and filters'); } catch { show('Copy failed — copy the address bar URL instead'); }
+    try { await navigator.clipboard.writeText(url); show(t('Link copied — it opens with your state, template and filters')); } catch { show(t('Copy failed — copy the address bar URL instead')); }
   };
 
   return (
@@ -102,7 +104,7 @@ export function App() {
 
         {view !== 'print' && (
           <>
-            <p className="greeting"><span aria-hidden>{hello.icon}</span> <strong>{hello.text}!</strong> Here’s what’s coming up in {state}.</p>
+            <p className="greeting"><span aria-hidden>{hello.icon}</span> <strong>{hello.text}!</strong> {t('Here’s what’s coming up in {state}.', { state })}</p>
             <section className="hero-grid" data-tour="hero">
               <Countdown state={state} />
               <Stats state={state} planCats={settings.planCats} custom={custom} />
@@ -118,10 +120,10 @@ export function App() {
               <div className="card" data-tour="grid">
                 <div className="card-header">
                   <div>
-                    <div className="card-title">2027 Interactive Year Grid</div>
-                    <div className="card-sub">Click a highlighted date to filter the list.</div>
+                    <div className="card-title">{t('2027 Interactive Year Grid')}</div>
+                    <div className="card-sub">{t('Click a highlighted date to filter the list.')}</div>
                   </div>
-                  <button type="button" className="btn" onClick={() => setView('print')}>Open print studio</button>
+                  <button type="button" className="btn" onClick={() => setView('print')}>{t('Open print studio')}</button>
                 </div>
                 <div className="months-grid">
                   {Array.from({ length: 12 }, (_, m) => (
@@ -129,7 +131,7 @@ export function App() {
                   ))}
                 </div>
                 <div className="legend grid-legend">
-                  {(['public', 'kpm-extra', 'school', 'leave', 'petronas', 'personal'] as const).map((c) => <span key={c}><i className={`dot cat-${c}`} /> {CAT_META[c].label}</span>)}
+                  {(['public', 'kpm-extra', 'school', 'leave', 'petronas', 'personal'] as const).map((c) => <span key={c}><i className={`dot cat-${c}`} /> {t(CAT_META[c].label)}</span>)}
                 </div>
               </div>
               <EventPanel events={listed} disabled={disabledSet} target={settings.target} queue={queue} focusedDate={focusedDate} onClearFocus={() => setFocusedDate(null)} onToggle={toggle} onToggleAll={toggleAll} onAdd={(e) => addPersonal([e])} onRemove={removePersonal} onToast={show} />
@@ -144,21 +146,21 @@ export function App() {
         {view === 'print' && (
           <section className="print-studio">
             <div className="print-toolbar">
-              <div><strong>Personal printable sheet</strong><span className="card-sub" style={{ marginLeft: 8 }}>Reflects your template, state, personal dates and ticked items.</span></div>
+              <div><strong>{t('Personal printable sheet')}</strong><span className="card-sub" style={{ marginLeft: 8 }}>{t('Reflects your template, state, personal dates and ticked items.')}</span></div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button type="button" className="btn" onClick={() => setView('interactive')}>Back to interactive</button>
-                <button type="button" className="btn" onClick={downloadXlsx} data-testid="xlsx">📊 Download Excel (.xlsx)</button>
-                <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print / Save as PDF</button>
+                <button type="button" className="btn" onClick={() => setView('interactive')}>{t('Back to interactive')}</button>
+                <button type="button" className="btn" onClick={downloadXlsx} data-testid="xlsx">📊 {t('Download Excel (.xlsx)')}</button>
+                <button type="button" className="btn btn-primary" onClick={() => window.print()}>{t('Print / Save as PDF')}</button>
               </div>
             </div>
             <PrintSheet owner={settings.owner} state={state} template={settings.template} events={active} />
           </section>
         )}
       </main>
-      <footer className="footer">Dates are tentative until officially gazetted — religious holidays depend on moon sighting. Built for Malaysia 2027.</footer>
+      <footer className="footer">{t('Dates are tentative until officially gazetted — religious holidays depend on moon sighting. Built for Malaysia 2027.')}</footer>
       <FloatingSync state={state} cats={feedCats} plan={feedPlanCats} excluded={disabled} onToast={show} />
       <Toast message={message} />
-      <Tour open={tourOpen} state={state} onState={(s) => patch({ state: s })} onView={setView} onClose={(done) => { setTourOpen(false); if (done) show('You’re all set — enjoy 2027! 🎉'); }} />
+      <Tour open={tourOpen} state={state} onState={(s) => patch({ state: s })} onView={setView} onClose={(done) => { setTourOpen(false); if (done) show(t('You’re all set — enjoy 2027! 🎉')); }} />
     </>
   );
 }

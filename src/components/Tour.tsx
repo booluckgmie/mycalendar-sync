@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { STATES } from '../data/states';
+import { useLang } from '../i18n';
 import type { ViewMode } from '../types';
 
 export const TOUR_KEY = 'mycal2027:tour-done';
@@ -19,7 +20,7 @@ interface Step {
   view?: ViewMode;
 }
 
-const STEPS: Step[] = [
+export const STEPS: Step[] = [
   { icon: '👋', title: 'Welcome to MYCal 2027!', body: 'Everything you need for Malaysia’s 2027 holidays and school breaks — in one place. This 30-second tour shows you around. First, where do you live?' },
   { target: 'state', icon: '📍', title: 'Your state sets everything', body: 'Holidays differ by state. Change it any time here and the whole page updates — dates, school breaks and even which days count as weekend.', view: 'interactive' },
   { target: 'hero', icon: '⏳', title: 'What’s coming up', body: 'A live countdown to the next holiday, plus quick facts: how many holidays you get, and how many long weekends need no leave at all.' },
@@ -27,7 +28,7 @@ const STEPS: Step[] = [
   { target: 'events', icon: '✅', title: 'Your list, your choice', body: 'Tick or untick events to keep only what matters to you. You can also add your own dates — a trip, an exam, an anniversary.' },
   { target: 'subscribe', icon: '📲', title: 'Put it on your phone', body: 'Press “Add to Google Calendar” and the holidays appear in your calendar and stay up to date. On iPhone or Outlook, use the webcal button next to it.' },
   { target: 'tabs', icon: '🌴', title: 'Plan smart leave', body: 'Open “Leave Planner”, say how many leave days you have, and it finds the best days to take off — turning a few leave days into long breaks.' },
-  { target: 'theme', icon: '🌗', title: 'Light or dark — your choice', body: 'Use this switch any time. “Auto” follows your phone or computer. You can also print a yearly planner from the Print button.' },
+  { target: 'theme', icon: '🌗', title: 'Light or dark — your choice', body: 'Use this switch any time. “Auto” follows your phone or computer. Next to it, EN | BM switches the whole app between English and Bahasa Malaysia. You can also print a yearly planner from the Print button.' },
   { icon: '🎉', title: 'You’re all set!', body: 'That’s it. Tap “Quick tour” at the top whenever you want to see this again. Enjoy planning 2027!' },
 ];
 
@@ -42,11 +43,13 @@ interface Props {
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Tour({ open, state, onState, onView, onClose }: Props) {
+  const { t } = useLang();
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
   const [celebrate, setCelebrate] = useState(false);
   const primary = useRef<HTMLButtonElement>(null);
   const step = STEPS[i];
+  const shown = { title: t(step.title), body: t(step.body) };
   const last = i === STEPS.length - 1;
 
   useEffect(() => { if (open) { setI(0); setCelebrate(false); } }, [open]);
@@ -117,23 +120,23 @@ export function Tour({ open, state, onState, onView, onClose }: Props) {
             role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body"
           >
             <div className="tour-icon" aria-hidden>{step.icon}</div>
-            <div className="tour-step">Step {i + 1} of {STEPS.length}</div>
-            <h2 id="tour-title">{step.title}</h2>
-            <p id="tour-body">{step.body}</p>
+            <div className="tour-step">{t('Step {i} of {n}', { i: i + 1, n: STEPS.length })}</div>
+            <h2 id="tour-title">{shown.title}</h2>
+            <p id="tour-body">{shown.body}</p>
             {i === 0 && (
               <label className="tour-pick">
-                <span className="field-label">My state</span>
-                <select value={state} onChange={(e) => onState(e.target.value)} aria-label="Choose your state">
+                <span className="field-label">{t('My state')}</span>
+                <select value={state} onChange={(e) => onState(e.target.value)} aria-label={t('Choose your state')}>
                   {STATES.map((s) => <option key={s.name} value={s.name}>{s.label}</option>)}
                 </select>
               </label>
             )}
             <div className="tour-dots" aria-hidden>{STEPS.map((_, n) => <span key={n} className={n === i ? 'on' : n < i ? 'done' : ''} />)}</div>
             <div className="tour-actions">
-              {!last && <button type="button" className="link-btn muted" onClick={() => finish(false)}>Skip tour</button>}
+              {!last && <button type="button" className="link-btn muted" onClick={() => finish(false)}>{t('Skip tour')}</button>}
               <span style={{ flex: 1 }} />
-              {i > 0 && <button type="button" className="btn" onClick={back}>Back</button>}
-              <button type="button" ref={primary} className="btn btn-primary" onClick={next}>{last ? 'Start exploring 🚀' : i === 0 ? 'Show me around →' : 'Next →'}</button>
+              {i > 0 && <button type="button" className="btn" onClick={back}>{t('Back')}</button>}
+              <button type="button" ref={primary} className="btn btn-primary" onClick={next}>{last ? t('Start exploring 🚀') : i === 0 ? t('Show me around →') : t('Next →')}</button>
             </div>
           </div>
         </div>
