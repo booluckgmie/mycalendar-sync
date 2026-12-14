@@ -210,3 +210,13 @@ describe('PETRONAS replacement leave', () => {
     expect((ics ?? '').match(/BEGIN:VEVENT/g)).toHaveLength(20);
   });
 });
+
+describe('PETRONAS leave overlap notes', () => {
+  it('names the public holiday it shares a day with, per state', () => {
+    const get = (state: string, iso: string) => filterEvents({ state, toggles: { ...DEFAULT_TOGGLES, petronas: true } }).find((e) => e.id === `pet-${iso}`);
+    expect(get('Selangor', '2027-05-20')?.note).toContain('Wesak');
+    expect(get('Selangor', '2027-06-08')?.note).not.toContain('Same day');
+    expect(get('Kedah', '2027-01-01')?.note).not.toContain('Same day');
+    expect(get('Selangor', '2027-01-01')?.note).toContain("New Year");
+  });
+});

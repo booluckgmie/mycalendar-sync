@@ -25,9 +25,19 @@ export function holidaysFor(state: string): CalEvent[] {
   return BASE_EVENTS.filter((e) => e.cat === 'public' && appliesTo(e, state));
 }
 
+/** PETRONAS leave that lands on a public holiday for this state says so in its note (it stays a separate event). */
+function withOverlapNotes(events: CalEvent[], state: string): CalEvent[] {
+  const holidays = events.filter((e) => e.cat === 'public' && appliesTo(e, state));
+  return events.map((e) => {
+    if (e.cat !== 'petronas') return e;
+    const same = holidays.filter((h) => h.start <= e.start && e.start <= h.end).map((h) => h.title);
+    return same.length ? { ...e, note: `${e.note} Same day as: ${same.join(', ')}.` } : e;
+  });
+}
+
 /** Static data + computed leave tips + user's personal dates, for one state. */
 export function getAllEvents(state: string, custom: CalEvent[] = []): CalEvent[] {
-  return [...BASE_EVENTS, ...leaveTipEvents(state), ...custom];
+  return [...withOverlapNotes(BASE_EVENTS, state), ...leaveTipEvents(state), ...custom];
 }
 
 export interface FilterOptions {
