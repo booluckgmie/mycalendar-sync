@@ -6,7 +6,7 @@ Videos (all 1080×1920, 38.5 s, silent — add a trending audio in the app you p
 - `mycal-2027-promo-bm.mp4` — Bahasa Malaysia
 - `mycal-2027-promo-en.mp4` — English (Malaysian flavour)
 
-The app screens inside the phone are in English in every version, because the app itself is English-only.
+The app screens inside the phone are in Bahasa Malaysia in the `-bm` version (the app now has an EN | BM switch), and in English in the other two.
 
 ---
 
@@ -66,7 +66,7 @@ The app screens inside the phone are in English in every version, because the ap
 > ✅ Pilih negeri → cuti terus mengikut negeri (Kedah cuti Jumaat–Sabtu, kuda mana tahu 😆)
 > ⏳ Kira detik cuti seterusnya — tak perlu kira jari
 > 🌴 Ada 14 hari cuti? Aplikasi cari hari yang paling berbaloi — boleh jadi 41 hari rehat. Bos tak perlu tahu 🤫
-> 🎲 Tak tahu nak ke mana? Tekan "Surprise me"
+> 🎲 Tak tahu nak ke mana? Tekan "Kejutkan saya"
 > 📲 Terus ke Google Calendar — sekali tekan, setahun siap
 > 🖨️ Mahu tampal di dinding? Cetak sahaja. 4 templat cantik. Gambar kuda? Tidak disertakan 😎
 > 🌙 Ada mod gelap untuk geng yang belum tidur
@@ -114,7 +114,7 @@ The app screens inside the phone are in English in every version, because the ap
 | 0–5 s | Calendar hangs on the wall | "Tahun 2027 dah nak sampai…" / "Mak dah ambil kalendar kuda kat kedai runcit ke belum? 🐎" / "Gambar kuda sama je. Cuti pun kena teka-teka 🤔" |
 | 5–11 s | Pain list (4 cards, ❌ each) | "Masalah kalendar kuda" — Cuti negeri aku? Kena teka. · Cuti sekolah? Tanya group WhatsApp keluarga. · Dah tampal… koyak. Dah koyak… hilang. · Satu-satunya yang jelas: gambar kuda. → stamp "TAK PAYAH DAH!" |
 | 11–16 s | Horse gallops away, logo drops, confetti | "Bye kuda 👋" → "MYCal 2027 — Buat kalendar sendiri. Tak payah tunggu kedai bagi. ✨" |
-| 16–33 s | 6 phone demos (real app) | Pilih negeri · Countdown cuti · 14 hari cuti = 41 hari rehat · Surprise me · Masuk Google Calendar · Print je |
+| 16–33 s | 6 phone demos (real app) | Pilih negeri · Countdown cuti · 14 hari cuti = 41 hari rehat · Surprise me (BM: Kejutkan saya) · Masuk Google Calendar · Print je |
 | 33–38 s | Outro | "Percuma. Takde kuda. Takde iklan." + link + "Share dalam group keluarga…" |
 
 ## Notes

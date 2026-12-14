@@ -174,7 +174,7 @@ const TEXT = {
       ['Pilih negeri anda 📍', 'Cuti terus mengikut negeri. Kedah cuti Jumaat–Sabtu — kuda mana tahu? 🐎'],
       ['Kira detik cuti ⏳', 'Tak perlu kira jari. Aplikasi sudah kira.'],
       ['14 hari cuti = 41 hari rehat 🌴', 'Bos tak perlu tahu. Kami pun tak beritahu. 🤫'],
-      ['Tak tahu nak ke mana? 🎲', 'Tekan “Surprise me”. Langkawi atau Cameron — biar nasib tentukan!'],
+      ['Tak tahu nak ke mana? 🎲', 'Tekan “Kejutkan saya”. Langkawi atau Cameron — biar nasib tentukan!'],
       ['Terus ke Google Calendar 📲', 'Sekali tekan, setahun siap. Mak pun boleh buat.'],
       ['Mahu tampal di dinding? Cetak! 🖨️', '4 templat cantik. Gambar kuda? Tidak disertakan. 😎']],
     o1: 'Percuma.', o2: 'Tiada kuda.', o3: 'Tiada iklan.', cta: 'Kongsi dalam kumpulan keluarga sebelum Mak Cik pos gambar kalendar kuda 😆',
@@ -201,6 +201,8 @@ const TEXT = {
 const LANG = new URLSearchParams(location.search).get('lang') || 'mix';
 const TX = TEXT[LANG];
 document.documentElement.lang = LANG === 'en' ? 'en' : 'ms';
+// Bahasa Malaysia cut: show the app itself in BM (screens captured with the app's BM mode)
+if (LANG === 'ms') document.querySelectorAll('.screen img').forEach((im) => { im.src = im.getAttribute('src').replace('assets/', 'assets/ms/'); });
 document.querySelectorAll('[data-k]').forEach((el) => { el.innerHTML = TX[el.dataset.k]; });
 
 // timeline (seconds)
