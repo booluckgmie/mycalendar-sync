@@ -297,3 +297,5 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 @media (max-width: 720px) { .fab-sync { right: 12px; bottom: 14px; padding: 14px 18px; font-size: 15px; } }
 @media print { .fab-sync, .fab-backdrop { display: none !important; } }
 [data-theme="dark"] .fab-sync { border-color: #0b1220; }
+.fab-apps { display: grid; gap: 8px; }
+.fab-apps .btn { justify-content: flex-start; text-align: left; }

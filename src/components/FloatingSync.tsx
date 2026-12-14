@@ -31,6 +31,9 @@ export function FloatingSync({ state, cats, excluded, onToast }: Props) {
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
   const googleFromUrl = 'https://calendar.google.com/calendar/u/0/r/settings/addbyurl';
   const downloadUrl = `${base}&dl=1`;
+  const feedName = encodeURIComponent(`MYCal 2027 · ${state}`);
+  const outlookLive = `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(base)}&name=${feedName}`;
+  const outlook365 = `https://outlook.office.com/calendar/0/addfromweb?url=${encodeURIComponent(base)}&name=${feedName}`;
   const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   const copy = async (msg: string) => {
@@ -58,13 +61,16 @@ export function FloatingSync({ state, cats, excluded, onToast }: Props) {
             ) : device === 'pc' ? (
               <>
                 <h3>💻 PC / Laptop</h3>
-                <ol className="card-sub fab-steps">
-                  <li>Press the button. Google Calendar opens in a new tab.</li>
-                  <li>Press <strong>Add</strong> to confirm — Google always asks for this one tap.</li>
-                  <li>Look under <em>Other calendars</em>, tick it, scroll to <strong>January 2027</strong>.</li>
-                </ol>
-                <a className="btn btn-primary" href={googleAdd} target="_blank" rel="noopener noreferrer" onClick={() => { void copy('Opening Google Calendar — URL also copied'); }}>Add to Google Calendar</a>
-                <p className="card-sub">Didn’t work? <a href={googleFromUrl} target="_blank" rel="noopener noreferrer">Open “From URL”</a> and paste the URL (already copied).</p>
+                <p className="card-sub">Pick your calendar app. Each one asks you to confirm once, then it keeps itself updated.</p>
+                <div className="fab-apps">
+                  <a className="btn btn-primary" href={googleAdd} target="_blank" rel="noopener noreferrer" onClick={() => { void copy('Opening Google Calendar — URL also copied'); }}>🟦 Google Calendar</a>
+                  <a className="btn" href={outlookLive} target="_blank" rel="noopener noreferrer" onClick={() => { void copy('Opening Outlook — URL also copied'); }}>📧 Outlook.com / Hotmail</a>
+                  <a className="btn" href={outlook365} target="_blank" rel="noopener noreferrer" onClick={() => { void copy('Opening Outlook 365 — URL also copied'); }}>🏢 Microsoft 365 (work / school)</a>
+                  <a className="btn" href={webcal}>🍎 Apple Calendar / Outlook desktop</a>
+                  <a className="btn" href={downloadUrl}>⬇ Any other app (.ics file)</a>
+                  <button type="button" className="btn" onClick={() => { void copy('Feed URL copied'); }}>🔗 Copy feed URL</button>
+                </div>
+                <p className="card-sub">Google steps: press <strong>Add</strong>, then look under <em>Other calendars</em> and scroll to <strong>January 2027</strong>. Didn’t work? <a href={googleFromUrl} target="_blank" rel="noopener noreferrer">Open Google “From URL”</a> and paste the copied URL.</p>
                 <button type="button" className="mini-btn" onClick={() => setDevice(null)}>← Back</button>
               </>
             ) : (
