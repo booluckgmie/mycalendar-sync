@@ -250,3 +250,17 @@ describe('Smart Leave Planner follows chosen categories', () => {
     expect(sanitize({}).planCats).toEqual(['public']);
   });
 });
+
+describe('long breaks (school holidays)', () => {
+  it('finds bridges longer than 17 days when school breaks count', () => {
+    const longest = Math.max(...findBridges('Selangor', 5, { cats: ['public', 'school'] }).map((b) => b.length));
+    expect(longest).toBeGreaterThan(17);
+  });
+  it('counting school breaks never lowers the best plan', () => {
+    for (const budget of [4, 8, 14]) {
+      const a = planLeave('Selangor', budget, { cats: ['public'] }).totalDaysOff;
+      const b = planLeave('Selangor', budget, { cats: ['public', 'school'] }).totalDaysOff;
+      expect(b).toBeGreaterThanOrEqual(a);
+    }
+  });
+});

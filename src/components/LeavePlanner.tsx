@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { MONTHS, YEAR, daysInMonth, formatDate, isoOf } from '../lib/dates';
 import { CAT_META } from '../lib/events';
-import { PLAN_CATS, findBridges, makeOffDay, planLeave, type Bridge } from '../lib/planner';
+import { MAX_TRIP_LENGTH, PLAN_CATS, findBridges, makeOffDay, planLeave, type Bridge } from '../lib/planner';
 import { ideasFor } from '../lib/trips';
 import { buildSyncUrl, TARGET_LABEL } from '../lib/syncUrls';
 import type { CalEvent, Category, SyncTarget } from '../types';
@@ -30,7 +30,11 @@ export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, cu
   const plan = useMemo(() => planLeave(state, budget, opts), [state, budget, opts]);
   const isOff = useMemo(() => makeOffDay(state, opts), [state, opts]);
   const leaveSet = useMemo(() => new Set(plan.leaveDates), [plan]);
-  const pool = useMemo(() => findBridges(state, 3, opts), [state, opts]);
+  const pool = useMemo(() => {
+    const all = findBridges(state, 3, opts);
+    const trips = all.filter((b) => b.length <= MAX_TRIP_LENGTH);
+    return trips.length ? trips : all;
+  }, [state, opts]);
   const [roll, setRoll] = useState<{ b: Bridge; seed: number } | null>(null);
 
   const surprise = () => {

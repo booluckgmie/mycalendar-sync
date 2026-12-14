@@ -23,7 +23,9 @@ export interface Plan {
 }
 
 export const MIN_BREAK_LENGTH = 4;
-export const MAX_BREAK_LENGTH = 17;
+export const MAX_BREAK_LENGTH = 60;
+/** Getaway ideas (Surprise me) stay trip-sized even when long school breaks are counted. */
+export const MAX_TRIP_LENGTH = 17;
 
 /** What counts as a day off, besides weekends. Public holidays only unless told otherwise. */
 export interface OffOptions {
