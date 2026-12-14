@@ -6,13 +6,14 @@ import type { Category } from '../types';
 interface Props {
   state: string;
   cats: Category[];
+  plan: Category[];
   excluded: string[];
   onToast: (m: string) => void;
 }
 
 type Device = 'pc' | 'phone';
 
-export function FloatingSync({ state, cats, excluded, onToast }: Props) {
+export function FloatingSync({ state, cats, plan, excluded, onToast }: Props) {
   const [open, setOpen] = useState(false);
   const [device, setDevice] = useState<Device | null>(null);
 
@@ -25,7 +26,7 @@ export function FloatingSync({ state, cats, excluded, onToast }: Props) {
 
   const close = () => { setOpen(false); setDevice(null); };
 
-  const query = buildFeedUrlQuery({ state, cats, exclude: excluded.slice(0, 120) });
+  const query = buildFeedUrlQuery({ state, cats, plan, exclude: excluded.slice(0, 120) });
   const base = `${feedOrigin(location)}/api/calendar.ics?${query}`;
   const webcal = base.replace(/^https?:/, 'webcal:');
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;

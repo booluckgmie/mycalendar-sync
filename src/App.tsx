@@ -20,6 +20,7 @@ import { useSyncQueue } from './hooks/useSyncQueue';
 import { useToast } from './hooks/useToast';
 import { eventSpansDate, buildDateLookup, filterEvents, ALL_CATEGORIES, CAT_META } from './lib/events';
 import { buildIcs, icsFileName } from './lib/ics';
+import { buildSheetXlsx, sheetFileName } from './lib/exportSheet';
 import { shareQuery } from './lib/settings';
 import type { CalEvent, ViewMode } from './types';
 
@@ -41,6 +42,7 @@ export function App() {
   const dateMap = useMemo(() => buildDateLookup(active), [active]);
   const weekend = useMemo(() => weekendDays(state), [state]);
   const listed = useMemo(() => (focusedDate ? filtered.filter((e) => eventSpansDate(e, focusedDate)) : filtered), [filtered, focusedDate]);
+  const feedPlanCats = useMemo(() => settings.planCats.filter((c) => c !== 'personal'), [settings.planCats]);
   const feedCats = useMemo(() => ALL_CATEGORIES.filter((c) => toggles[c] && c !== 'personal'), [toggles]);
 
   useEffect(() => { document.title = `MYCal 2027 · ${state}`; }, [state]);
@@ -54,6 +56,19 @@ export function App() {
   const addPersonal = useCallback((evs: CalEvent[]) => patch({ custom: [...custom, ...evs.filter((e) => !custom.some((c) => c.id === e.id))] }), [patch, custom]);
   const removePersonal = useCallback((id: string) => patch({ custom: custom.filter((e) => e.id !== id) }), [patch, custom]);
   const existingIds = useMemo(() => new Set(custom.map((e) => e.id)), [custom]);
+
+  const downloadXlsx = () => {
+    if (!active.length) return show('Select at least one event first.');
+    const blob = new Blob([buildSheetXlsx(settings.owner, state, active)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = sheetFileName(state);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    show(`Exported ${active.length} events to Excel`);
+  };
 
   const downloadIcs = () => {
     if (!active.length) return show('Select at least one event first.');
@@ -97,7 +112,7 @@ export function App() {
 
         {view === 'interactive' && (
           <>
-            <SubscribeCard state={state} cats={feedCats} excluded={disabled} onToast={show} />
+            <SubscribeCard state={state} cats={feedCats} plan={feedPlanCats} excluded={disabled} onToast={show} />
             <SyncBar queue={queue} active={active} target={settings.target} paceMs={paceMs} onPace={setPaceMs} onToast={show} />
             <section className="workspace">
               <div className="card" data-tour="grid">
@@ -132,6 +147,7 @@ export function App() {
               <div><strong>Personal printable sheet</strong><span className="card-sub" style={{ marginLeft: 8 }}>Reflects your template, state, personal dates and ticked items.</span></div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="btn" onClick={() => setView('interactive')}>Back to interactive</button>
+                <button type="button" className="btn" onClick={downloadXlsx} data-testid="xlsx">📊 Download Excel (.xlsx)</button>
                 <button type="button" className="btn btn-primary" onClick={() => window.print()}>Print / Save as PDF</button>
               </div>
             </div>
@@ -140,7 +156,7 @@ export function App() {
         )}
       </main>
       <footer className="footer">Dates are tentative until officially gazetted — religious holidays depend on moon sighting. Built for Malaysia 2027.</footer>
-      <FloatingSync state={state} cats={feedCats} excluded={disabled} onToast={show} />
+      <FloatingSync state={state} cats={feedCats} plan={feedPlanCats} excluded={disabled} onToast={show} />
       <Toast message={message} />
       <Tour open={tourOpen} state={state} onState={(s) => patch({ state: s })} onView={setView} onClose={(done) => { setTourOpen(false); if (done) show('You’re all set — enjoy 2027! 🎉'); }} />
     </>

@@ -3,7 +3,9 @@ import { BASE_EVENTS } from '../src/data/events';
 import { STATES, weekendDays } from '../src/data/states';
 import { addDays, daysBetween, dow, expandRange, isIsoDate, todayInMalaysia } from '../src/lib/dates';
 import { appliesTo as appliesToState, buildDateLookup, filterEvents, DEFAULT_TOGGLES } from '../src/lib/events';
-import { buildFeed, parseFeedParams } from '../src/lib/feed';
+import { buildFeed, buildFeedUrlQuery, parseFeedParams } from '../src/lib/feed';
+import { buildSheetXlsx, sheetFileName } from '../src/lib/exportSheet';
+import { crc32, excelSerial } from '../src/lib/xlsx';
 import { buildIcs, escapeText, foldLine } from '../src/lib/ics';
 import { findBridges, leaveTipEvents, makeOffDay, naturalStats, planLeave } from '../src/lib/planner';
 import { DEFAULT_SETTINGS, loadSettings, sanitize } from '../src/lib/settings';
@@ -138,9 +140,9 @@ describe('sync urls', () => {
 
 describe('feed', () => {
   it('rejects unknown states and honours exclusions', () => {
-    expect(buildFeed({ state: 'Atlantis', cats: ['public'], exclude: [] })).toBeNull();
-    const all = buildFeed({ state: 'Selangor', cats: ['public'], exclude: [] })!;
-    const less = buildFeed({ state: 'Selangor', cats: ['public'], exclude: ['ph-merdeka'] })!;
+    expect(buildFeed({ state: 'Atlantis', cats: ['public'], plan: ['public'], exclude: [] })).toBeNull();
+    const all = buildFeed({ state: 'Selangor', cats: ['public'], plan: ['public'], exclude: [] })!;
+    const less = buildFeed({ state: 'Selangor', cats: ['public'], plan: ['public'], exclude: ['ph-merdeka'] })!;
     expect(all).toContain('Merdeka');
     expect(less).not.toContain('Merdeka');
     expect(all).toContain('REFRESH-INTERVAL');
@@ -205,7 +207,7 @@ describe('PETRONAS replacement leave', () => {
     expect(off.some((e) => e.cat === 'petronas')).toBe(false);
     const on = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, petronas: true } });
     expect(on.filter((e) => e.cat === 'petronas')).toHaveLength(20);
-    const ics = buildFeed({ state: 'Selangor', cats: ['petronas'], exclude: [] });
+    const ics = buildFeed({ state: 'Selangor', cats: ['petronas'], plan: ['public'], exclude: [] });
     expect(ics).toContain('PETRONAS Replacement Leave');
     expect((ics ?? '').match(/BEGIN:VEVENT/g)).toHaveLength(20);
   });
@@ -262,5 +264,46 @@ describe('long breaks (school holidays)', () => {
       const b = planLeave('Selangor', budget, { cats: ['public', 'school'] }).totalDaysOff;
       expect(b).toBeGreaterThanOrEqual(a);
     }
+  });
+});
+
+describe('feed leave tips follow the planner', () => {
+  const tips = (plan: string) => (buildFeed(parseFeedParams(new URLSearchParams(`state=Selangor&cats=leave${plan}`))) ?? '').match(/UID:[^\r\n]+/g) ?? [];
+  it('defaults to public holidays only and omits pc from the URL', () => {
+    expect(buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public'], exclude: [] })).not.toContain('pc=');
+    expect(tips('')).toEqual(tips('&pc=public'));
+  });
+  it('matches the app when school breaks / PETRONAS are counted', () => {
+    const q = buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public', 'petronas'], exclude: [] });
+    expect(q).toContain('pc=public%2Cpetronas');
+    const ids = (plan: string) => tips(plan).map((u) => u.replace(/^UID:/, '').split('@')[0].replace(/-\d{4}-\d{2}-\d{2}$/, '')).sort();
+    for (const plan of ['public,school', 'public,petronas', 'public,school,kpm-extra,petronas']) {
+      const inApp = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, public: false, school: false, 'kpm-extra': false, petronas: false, personal: false }, planCats: plan.split(',') as never }).map((e) => e.id).sort();
+      expect(ids(`&pc=${plan}`)).toEqual(inApp);
+    }
+    expect(ids('&pc=public,school')).not.toEqual(ids(''));
+  });
+  it('never lets personal dates reach the feed through pc', () => {
+    expect(parseFeedParams(new URLSearchParams('pc=public,personal,bogus')).plan).toEqual(['public']);
+    const q = buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public', 'personal'], exclude: [] });
+    expect(q).not.toContain('personal');
+  });
+});
+
+describe('Excel export', () => {
+  it('crc32 and serial dates are right', () => {
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+    expect(excelSerial('2027-01-01')).toBe(46388);
+    expect(excelSerial('2000-03-01')).toBe(36586);
+  });
+  it('writes a well-formed zip with the OOXML parts, escaping hostile text', () => {
+    const evs = [{ id: 'a', title: '=HYPERLINK("x")<&>', start: '2027-01-01', end: '2027-01-02', cat: 'public' as const, states: 'ALL' as const, note: 'n' }];
+    const bytes = buildSheetXlsx('Me & Co', 'Selangor', evs);
+    const text = new TextDecoder('latin1').decode(bytes);
+    expect(text.startsWith('PK\u0003\u0004')).toBe(true);
+    for (const part of ['[Content_Types].xml', 'xl/workbook.xml', 'xl/styles.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet2.xml']) expect(text).toContain(part);
+    expect(text).toContain('&lt;&amp;&gt;');
+    expect(text).toContain('t="inlineStr"');
+    expect(sheetFileName('Pulau Pinang')).toBe('mycal-2027-pulau-pinang.xlsx');
   });
 });
