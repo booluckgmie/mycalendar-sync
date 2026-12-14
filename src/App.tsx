@@ -36,7 +36,7 @@ export function App() {
 
   const { state, toggles, custom, disabled } = settings;
   const disabledSet = useMemo(() => new Set(disabled), [disabled]);
-  const filtered = useMemo(() => filterEvents({ state, toggles, query, custom }), [state, toggles, query, custom]);
+  const filtered = useMemo(() => filterEvents({ state, toggles, query, custom, planCats: settings.planCats }), [state, toggles, query, custom, settings.planCats]);
   const active = useMemo(() => filtered.filter((e) => !disabledSet.has(e.id)), [filtered, disabledSet]);
   const dateMap = useMemo(() => buildDateLookup(active), [active]);
   const weekend = useMemo(() => weekendDays(state), [state]);
@@ -90,7 +90,7 @@ export function App() {
             <p className="greeting"><span aria-hidden>{hello.icon}</span> <strong>{hello.text}!</strong> Here’s what’s coming up in {state}.</p>
             <section className="hero-grid" data-tour="hero">
               <Countdown state={state} />
-              <Stats state={state} />
+              <Stats state={state} planCats={settings.planCats} custom={custom} />
             </section>
           </>
         )}
@@ -123,7 +123,7 @@ export function App() {
         )}
 
         {view === 'planner' && (
-          <LeavePlanner state={state} budget={settings.leaveBudget} onBudget={(leaveBudget) => patch({ leaveBudget })} target={settings.target} existingIds={existingIds} onAddPersonal={addPersonal} onToast={show} />
+          <LeavePlanner state={state} budget={settings.leaveBudget} onBudget={(leaveBudget) => patch({ leaveBudget })} planCats={settings.planCats} onPlanCats={(planCats) => patch({ planCats })} custom={custom} target={settings.target} existingIds={existingIds} onAddPersonal={addPersonal} onToast={show} />
         )}
 
         {view === 'print' && (

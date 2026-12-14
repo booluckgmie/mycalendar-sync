@@ -1,14 +1,18 @@
 import { useMemo, useState } from 'react';
 import { MONTHS, YEAR, daysInMonth, formatDate, isoOf } from '../lib/dates';
-import { findBridges, makeOffDay, planLeave, type Bridge } from '../lib/planner';
+import { CAT_META } from '../lib/events';
+import { PLAN_CATS, findBridges, makeOffDay, planLeave, type Bridge } from '../lib/planner';
 import { ideasFor } from '../lib/trips';
 import { buildSyncUrl, TARGET_LABEL } from '../lib/syncUrls';
-import type { CalEvent, SyncTarget } from '../types';
+import type { CalEvent, Category, SyncTarget } from '../types';
 
 interface Props {
   state: string;
   budget: number;
   onBudget: (n: number) => void;
+  planCats: Category[];
+  onPlanCats: (c: Category[]) => void;
+  custom: CalEvent[];
   target: SyncTarget;
   existingIds: Set<string>;
   onAddPersonal: (events: CalEvent[]) => void;
@@ -21,11 +25,12 @@ function toEvent(b: Bridge, title: string): CalEvent {
   return { id: `plan-${b.start}-${b.end}`, title, start: b.start, end: b.end, cat: 'personal', states: 'ALL', note: `Leave on ${b.leaveDates.join(', ')}.` };
 }
 
-export function LeavePlanner({ state, budget, onBudget, target, existingIds, onAddPersonal, onToast }: Props) {
-  const plan = useMemo(() => planLeave(state, budget), [state, budget]);
-  const isOff = useMemo(() => makeOffDay(state), [state]);
+export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, custom, target, existingIds, onAddPersonal, onToast }: Props) {
+  const opts = useMemo(() => ({ cats: planCats, custom }), [planCats, custom]);
+  const plan = useMemo(() => planLeave(state, budget, opts), [state, budget, opts]);
+  const isOff = useMemo(() => makeOffDay(state, opts), [state, opts]);
   const leaveSet = useMemo(() => new Set(plan.leaveDates), [plan]);
-  const pool = useMemo(() => findBridges(state, 3), [state]);
+  const pool = useMemo(() => findBridges(state, 3, opts), [state, opts]);
   const [roll, setRoll] = useState<{ b: Bridge; seed: number } | null>(null);
 
   const surprise = () => {
@@ -49,7 +54,7 @@ export function LeavePlanner({ state, budget, onBudget, target, existingIds, onA
         <div className="card-header">
           <div>
             <div className="card-title">Smart Leave Planner · {state}</div>
-            <div className="card-sub">Finds the best bridge days between weekends and {state}’s public holidays for your leave budget.</div>
+            <div className="card-sub">Finds the best bridge days between weekends and the days off you choose below, for your leave budget.</div>
           </div>
           <button type="button" className="btn btn-gold" onClick={surprise}>🎲 Surprise me</button>
         </div>
@@ -58,6 +63,19 @@ export function LeavePlanner({ state, budget, onBudget, target, existingIds, onA
           <div className="budget-row">
             <label htmlFor="budget" className="field-label">Annual leave to spend: <strong>{budget} day{budget > 1 ? 's' : ''}</strong></label>
             <input id="budget" type="range" min={1} max={20} value={budget} onChange={(e) => onBudget(Number(e.target.value))} />
+          </div>
+
+          <div className="plan-counts" data-testid="plan-counts">
+            <span className="field-label">Count as days off:</span>
+            <div className="cat-pills">
+              {PLAN_CATS.map((c) => (
+                <label key={c} className="cat-pill">
+                  <input type="checkbox" checked={planCats.includes(c)} onChange={(e) => onPlanCats(e.target.checked ? [...planCats, c] : planCats.filter((x) => x !== c))} />
+                  {CAT_META[c].label}
+                </label>
+              ))}
+            </div>
+            <p className="card-sub">Weekends always count. Tick KPM school break or Cuti Tambahan KPM if you’re a parent or teacher, PETRONAS if you’re PET staff, and Personal Date to include your own dates (trips added by the planner are ignored). Leave Combo is the planner’s own result, so it isn’t an input.</p>
           </div>
 
           <div className="plan-summary" data-testid="plan-summary">
@@ -95,7 +113,7 @@ export function LeavePlanner({ state, budget, onBudget, target, existingIds, onA
             ))}
             <div className="legend">
               <span><i className="ribbon-cell work" /> workday</span>
-              <span><i className="ribbon-cell off" /> weekend / holiday</span>
+              <span><i className="ribbon-cell off" /> weekend / day off</span>
               <span><i className="ribbon-cell leave" /> take leave</span>
             </div>
           </div>

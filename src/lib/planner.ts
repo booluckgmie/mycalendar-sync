@@ -1,6 +1,6 @@
 import { BASE_EVENTS } from '../data/events.js';
 import { weekendDays } from '../data/states.js';
-import type { CalEvent } from '../types.js';
+import type { CalEvent, Category } from '../types.js';
 import { YEAR, addDays, daysBetween, dow, expandRange, formatDate } from './dates.js';
 
 export interface Bridge {
@@ -25,19 +25,32 @@ export interface Plan {
 export const MIN_BREAK_LENGTH = 4;
 export const MAX_BREAK_LENGTH = 17;
 
-function holidayMap(state: string): Map<string, string[]> {
+/** What counts as a day off, besides weekends. Public holidays only unless told otherwise. */
+export interface OffOptions {
+  /** Categories whose events count as days off (Leave Combo can't: it is the planner's own output). */
+  cats?: Category[];
+  /** The user's own dates; used when 'personal' is in `cats`. Planner-made trips (plan-*) are ignored. */
+  custom?: CalEvent[];
+}
+
+/** Categories the planner can treat as days off. */
+export const PLAN_CATS: Category[] = ['public', 'school', 'kpm-extra', 'petronas', 'personal'];
+
+function holidayMap(state: string, opts: OffOptions = {}): Map<string, string[]> {
+  const cats = new Set(opts.cats ?? ['public']);
   const map = new Map<string, string[]>();
-  for (const ev of BASE_EVENTS) {
-    if (ev.cat !== 'public' || !(ev.states === 'ALL' || ev.states.includes(state))) continue;
+  const pool = [...BASE_EVENTS, ...(cats.has('personal') ? (opts.custom ?? []).filter((e) => !e.id.startsWith('plan-')) : [])];
+  for (const ev of pool) {
+    if (!cats.has(ev.cat) || !(ev.states === 'ALL' || ev.states.includes(state))) continue;
     for (const d of expandRange(ev.start, ev.end)) map.set(d, [...(map.get(d) ?? []), ev.title]);
   }
   return map;
 }
 
 /** Predicate: is this date already a day off (weekend or public holiday) in the state? */
-export function makeOffDay(state: string): (iso: string) => boolean {
+export function makeOffDay(state: string, opts: OffOptions = {}): (iso: string) => boolean {
   const weekend = new Set(weekendDays(state));
-  const holidays = holidayMap(state);
+  const holidays = holidayMap(state, opts);
   return (iso) => weekend.has(dow(iso)) || holidays.has(iso);
 }
 
@@ -45,9 +58,9 @@ export function makeOffDay(state: string): (iso: string) => boolean {
  * Every maximal run of days off that can be created by taking `cost` workdays of leave
  * (1..maxCost), where the run is bounded by days that are already off.
  */
-export function findBridges(state: string, maxCost = 5): Bridge[] {
-  const isOff = makeOffDay(state);
-  const holidays = holidayMap(state);
+export function findBridges(state: string, maxCost = 5, opts: OffOptions = {}): Bridge[] {
+  const isOff = makeOffDay(state, opts);
+  const holidays = holidayMap(state, opts);
   const first = `${YEAR}-01-01`;
   const last = `${YEAR}-12-31`;
   const dayCount = daysBetween(first, last) + 1;
@@ -82,8 +95,8 @@ export function findBridges(state: string, maxCost = 5): Bridge[] {
  * Best set of non-overlapping breaks for a leave budget (dynamic programming):
  * maximise total consecutive days off, break ties by using fewer leave days.
  */
-export function planLeave(state: string, budget: number): Plan {
-  const candidates = findBridges(state, Math.min(budget, 5)).sort((a, b) => a.start.localeCompare(b.start));
+export function planLeave(state: string, budget: number, opts: OffOptions = {}): Plan {
+  const candidates = findBridges(state, Math.min(budget, 5), opts).sort((a, b) => a.start.localeCompare(b.start));
   const n = candidates.length;
   const nextFree = candidates.map((c) => {
     let j = candidates.findIndex((o) => o.start > c.end);
@@ -124,8 +137,8 @@ export function bridgeLabel(b: Bridge): string {
 }
 
 /** Computed "1-Day Leave Tip" events for the Leave Combo category. */
-export function leaveTipEvents(state: string): CalEvent[] {
-  return findBridges(state, 1).map((b) => {
+export function leaveTipEvents(state: string, opts: OffOptions = {}): CalEvent[] {
+  return findBridges(state, 1, opts).map((b) => {
     const d = b.leaveDates[0];
     return {
       id: `lv-${d}`,
@@ -140,8 +153,8 @@ export function leaveTipEvents(state: string): CalEvent[] {
 }
 
 /** Longest natural run of days off (no leave) and how many 3+ day long weekends exist. */
-export function naturalStats(state: string): { longestStreak: number; longestStart: string; longWeekends: number } {
-  const isOff = makeOffDay(state);
+export function naturalStats(state: string, opts: OffOptions = {}): { longestStreak: number; longestStart: string; longWeekends: number } {
+  const isOff = makeOffDay(state, opts);
   let best = 0;
   let bestStart = `${YEAR}-01-01`;
   let long = 0;

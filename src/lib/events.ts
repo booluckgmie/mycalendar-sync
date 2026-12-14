@@ -36,8 +36,8 @@ function withOverlapNotes(events: CalEvent[], state: string): CalEvent[] {
 }
 
 /** Static data + computed leave tips + user's personal dates, for one state. */
-export function getAllEvents(state: string, custom: CalEvent[] = []): CalEvent[] {
-  return [...withOverlapNotes(BASE_EVENTS, state), ...leaveTipEvents(state), ...custom];
+export function getAllEvents(state: string, custom: CalEvent[] = [], planCats?: Category[]): CalEvent[] {
+  return [...withOverlapNotes(BASE_EVENTS, state), ...leaveTipEvents(state, { cats: planCats, custom }), ...custom];
 }
 
 export interface FilterOptions {
@@ -45,11 +45,13 @@ export interface FilterOptions {
   toggles: CategoryToggles;
   query?: string;
   custom?: CalEvent[];
+  /** categories the Smart Leave Planner counts as days off */
+  planCats?: Category[];
 }
 
-export function filterEvents({ state, toggles, query = '', custom = [] }: FilterOptions): CalEvent[] {
+export function filterEvents({ state, toggles, query = '', custom = [], planCats }: FilterOptions): CalEvent[] {
   const q = query.trim().toLowerCase();
-  return getAllEvents(state, custom)
+  return getAllEvents(state, custom, planCats)
     .filter((ev) => toggles[ev.cat] && appliesTo(ev, state) && (!q || `${ev.title} ${ev.note} ${ev.start}`.toLowerCase().includes(q)))
     .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
 }

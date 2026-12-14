@@ -1,7 +1,8 @@
 import { DEFAULT_STATE, isValidState } from '../data/states.js';
 import { DEFAULT_TOGGLES, ALL_CATEGORIES } from './events.js';
 import { isIsoDate } from './dates.js';
-import type { CalEvent, CategoryToggles, SyncTarget, TemplateId, ThemeMode } from '../types.js';
+import { PLAN_CATS } from './planner.js';
+import type { CalEvent, Category, CategoryToggles, SyncTarget, TemplateId, ThemeMode } from '../types.js';
 
 export interface Settings {
   state: string;
@@ -13,6 +14,8 @@ export interface Settings {
   custom: CalEvent[];
   theme: ThemeMode;
   leaveBudget: number;
+  /** categories the Smart Leave Planner treats as days off */
+  planCats: Category[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   custom: [],
   theme: 'system',
   leaveBudget: 8,
+  planCats: ['public'],
 };
 
 const KEY = 'mycal2027:v1';
@@ -60,6 +64,7 @@ export function sanitize(raw: unknown): Settings {
     disabled: Array.isArray(r.disabled) ? r.disabled.filter((x): x is string => typeof x === 'string').slice(0, 500) : [],
     custom: sanitizeCustom(r.custom),
     theme: THEMES.includes(r.theme as ThemeMode) ? (r.theme as ThemeMode) : DEFAULT_SETTINGS.theme,
+    planCats: Array.isArray(r.planCats) ? PLAN_CATS.filter((c) => (r.planCats as unknown[]).includes(c)) : DEFAULT_SETTINGS.planCats,
     leaveBudget: Number.isFinite(budget) ? Math.min(30, Math.max(1, Math.round(budget))) : DEFAULT_SETTINGS.leaveBudget,
   };
 }

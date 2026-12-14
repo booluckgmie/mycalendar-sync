@@ -4,17 +4,19 @@ import { weekendLabel } from '../data/states';
 import { expandRange, formatDate } from '../lib/dates';
 import { appliesTo, holidaysFor } from '../lib/events';
 import { naturalStats, planLeave } from '../lib/planner';
+import type { CalEvent, Category } from '../types';
 
-export function Stats({ state }: { state: string }) {
+export function Stats({ state, planCats, custom }: { state: string; planCats: Category[]; custom: CalEvent[] }) {
   const s = useMemo(() => {
     const holidays = holidaysFor(state).length;
     const schoolDays = new Set(
       BASE_EVENTS.filter((e) => e.cat === 'school' && e.start !== e.end && appliesTo(e, state)).flatMap((e) => expandRange(e.start, e.end)),
     ).size;
-    const nat = naturalStats(state);
-    const plan = planLeave(state, 10);
+    const opts = { cats: planCats, custom };
+    const nat = naturalStats(state, opts);
+    const plan = planLeave(state, 10, opts);
     return { holidays, schoolDays, nat, plan };
-  }, [state]);
+  }, [state, planCats, custom]);
 
   const tiles: [string, string, string][] = [
     [String(s.holidays), 'public holidays', `Weekend: ${weekendLabel(state)}`],

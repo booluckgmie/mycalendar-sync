@@ -299,3 +299,4 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 [data-theme="dark"] .fab-sync { border-color: #0b1220; }
 .fab-apps { display: grid; gap: 8px; }
 .fab-apps .btn { justify-content: flex-start; text-align: left; }
+.plan-counts { display: grid; gap: 8px; margin: 4px 0 14px; }

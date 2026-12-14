@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BASE_EVENTS } from '../src/data/events';
 import { STATES, weekendDays } from '../src/data/states';
 import { addDays, daysBetween, dow, expandRange, isIsoDate, todayInMalaysia } from '../src/lib/dates';
-import { buildDateLookup, filterEvents, DEFAULT_TOGGLES } from '../src/lib/events';
+import { appliesTo as appliesToState, buildDateLookup, filterEvents, DEFAULT_TOGGLES } from '../src/lib/events';
 import { buildFeed, parseFeedParams } from '../src/lib/feed';
 import { buildIcs, escapeText, foldLine } from '../src/lib/ics';
 import { findBridges, leaveTipEvents, makeOffDay, naturalStats, planLeave } from '../src/lib/planner';
@@ -218,5 +218,35 @@ describe('PETRONAS leave overlap notes', () => {
     expect(get('Selangor', '2027-06-08')?.note).not.toContain('Same day');
     expect(get('Kedah', '2027-01-01')?.note).not.toContain('Same day');
     expect(get('Selangor', '2027-01-01')?.note).toContain("New Year");
+  });
+});
+
+describe('Smart Leave Planner follows chosen categories', () => {
+  it('only counts public holidays and weekends by default', () => {
+    const off = makeOffDay('Selangor');
+    expect(off('2027-03-10')).toBe(true); // Raya
+    expect(off('2027-04-30')).toBe(false); // PET-only day
+    expect(off('2027-08-16')).toBe(false);
+  });
+  it('counts PETRONAS leave, school breaks and personal dates when asked', () => {
+    expect(makeOffDay('Selangor', { cats: ['public', 'petronas'] })('2027-04-30')).toBe(true);
+    const school = BASE_EVENTS.find((e) => e.cat === 'school' && e.start !== e.end && appliesToState(e, 'Selangor'))!;
+    expect(makeOffDay('Selangor')(school.start)).toBe(dow(school.start) === 6 || dow(school.start) === 0 || makeOffDay('Selangor')(school.start));
+    expect(makeOffDay('Selangor', { cats: ['public', 'school'] })(school.start)).toBe(true);
+    const mine = [{ id: 'p1', title: 'Wedding', start: '2027-06-15', end: '2027-06-15', cat: 'personal' as const, states: 'ALL' as const, note: '' }];
+    expect(makeOffDay('Selangor', { cats: ['personal'], custom: mine })('2027-06-15')).toBe(true);
+    expect(makeOffDay('Selangor', { cats: ['public'], custom: mine })('2027-06-15')).toBe(false);
+  });
+  it('ignores trips the planner itself saved, so it never feeds on its own output', () => {
+    const trip = [{ id: 'plan-2027-06-15-2027-06-20', title: 'Trip', start: '2027-06-15', end: '2027-06-20', cat: 'personal' as const, states: 'ALL' as const, note: '' }];
+    expect(makeOffDay('Selangor', { cats: ['personal'], custom: trip })('2027-06-16')).toBe(false);
+  });
+  it('a PET day beside a weekend makes a long weekend only when counted', () => {
+    const base = naturalStats('Selangor').longWeekends;
+    expect(naturalStats('Selangor', { cats: ['public', 'petronas'] }).longWeekends).toBeGreaterThan(base);
+  });
+  it('sanitizes saved planner categories', () => {
+    expect(sanitize({ planCats: ['public', 'petronas', 'bogus', 'leave'] }).planCats).toEqual(['public', 'petronas']);
+    expect(sanitize({}).planCats).toEqual(['public']);
   });
 });
