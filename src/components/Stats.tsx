@@ -7,18 +7,18 @@ import { naturalStats, planLeave } from '../lib/planner';
 import { useLang } from '../i18n';
 import type { CalEvent, Category } from '../types';
 
-export function Stats({ state, planCats, custom, pet }: { state: string; planCats: Category[]; custom: CalEvent[]; pet: CalEvent[] }) {
+export function Stats({ state, planCats, custom }: { state: string; planCats: Category[]; custom: CalEvent[] }) {
   const { t } = useLang();
   const s = useMemo(() => {
     const holidays = holidaysFor(state).length;
     const schoolDays = new Set(
       BASE_EVENTS.filter((e) => e.cat === 'school' && e.start !== e.end && appliesTo(e, state)).flatMap((e) => expandRange(e.start, e.end)),
     ).size;
-    const opts = { cats: planCats, custom, pet };
+    const opts = { cats: planCats, custom };
     const nat = naturalStats(state, opts);
     const plan = planLeave(state, 10, opts);
     return { holidays, schoolDays, nat, plan };
-  }, [state, planCats, custom, pet]);
+  }, [state, planCats, custom]);
 
   const tiles: [string, string, string][] = [
     [String(s.holidays), t('public holidays'), t('Weekend: {w}', { w: t(weekendLabel(state)) })],

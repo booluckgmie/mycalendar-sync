@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_EVENTS } from '../src/data/events';
-import { petEvents } from '../src/server/pet';
 import { STATES, weekendDays } from '../src/data/states';
 import { addDays, daysBetween, dow, expandRange, isIsoDate, todayInMalaysia } from '../src/lib/dates';
 import { appliesTo as appliesToState, buildDateLookup, filterEvents, DEFAULT_TOGGLES } from '../src/lib/events';
@@ -197,42 +196,12 @@ describe('feed origin', () => {
   });
 });
 
-describe('PETRONAS replacement leave', () => {
-  it('has the 20 listed dates, opt-in, and reaches the feed only when selected', () => {
-    const PETRONAS_LEAVE = petEvents();
-    expect(PETRONAS_LEAVE).toHaveLength(20);
-    expect(new Set(PETRONAS_LEAVE.map((e) => e.start)).size).toBe(20);
-    expect(PETRONAS_LEAVE.every((e) => e.start.startsWith('2027-'))).toBe(true);
-    expect(DEFAULT_TOGGLES.petronas).toBe(false);
-    const off = filterEvents({ state: 'Selangor', toggles: DEFAULT_TOGGLES });
-    expect(off.some((e) => e.cat === 'petronas')).toBe(false);
-    const on = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, petronas: true }, pet: petEvents() });
-    expect(on.filter((e) => e.cat === 'petronas')).toHaveLength(20);
-    const ics = buildFeed({ state: 'Selangor', cats: ['petronas'], plan: ['public'], exclude: [] }, petEvents());
-    expect(ics).toContain('PETRONAS Replacement Leave');
-    expect((ics ?? '').match(/BEGIN:VEVENT/g)).toHaveLength(20);
-  });
-});
-
-describe('PETRONAS leave overlap notes', () => {
-  it('names the public holiday it shares a day with, per state', () => {
-    const get = (state: string, iso: string) => filterEvents({ state, toggles: { ...DEFAULT_TOGGLES, petronas: true }, pet: petEvents() }).find((e) => e.id === `pet-${iso}`);
-    expect(get('Selangor', '2027-05-20')?.note).toContain('Wesak');
-    expect(get('Selangor', '2027-06-08')?.note).not.toContain('Same day');
-    expect(get('Kedah', '2027-01-01')?.note).not.toContain('Same day');
-    expect(get('Selangor', '2027-01-01')?.note).toContain("New Year");
-  });
-});
-
 describe('Smart Leave Planner follows chosen categories', () => {
   it('only counts public holidays and weekends by default', () => {
     const off = makeOffDay('Selangor');
     expect(off('2027-03-10')).toBe(true); // Raya
-    expect(off('2027-04-30')).toBe(false); // PET-only day
-    expect(off('2027-08-16')).toBe(false);
   });
-  it('counts PETRONAS leave, school breaks and personal dates when asked', () => {
-    expect(makeOffDay('Selangor', { cats: ['public', 'petronas'], pet: petEvents() })('2027-04-30')).toBe(true);
+  it('counts school breaks and personal dates when asked', () => {
     const school = BASE_EVENTS.find((e) => e.cat === 'school' && e.start !== e.end && appliesToState(e, 'Selangor'))!;
     expect(makeOffDay('Selangor')(school.start)).toBe(dow(school.start) === 6 || dow(school.start) === 0 || makeOffDay('Selangor')(school.start));
     expect(makeOffDay('Selangor', { cats: ['public', 'school'] })(school.start)).toBe(true);
@@ -244,12 +213,8 @@ describe('Smart Leave Planner follows chosen categories', () => {
     const trip = [{ id: 'plan-2027-06-15-2027-06-20', title: 'Trip', start: '2027-06-15', end: '2027-06-20', cat: 'personal' as const, states: 'ALL' as const, note: '' }];
     expect(makeOffDay('Selangor', { cats: ['personal'], custom: trip })('2027-06-16')).toBe(false);
   });
-  it('a PET day beside a weekend makes a long weekend only when counted', () => {
-    const base = naturalStats('Selangor').longWeekends;
-    expect(naturalStats('Selangor', { cats: ['public', 'petronas'], pet: petEvents() }).longWeekends).toBeGreaterThan(base);
-  });
   it('sanitizes saved planner categories', () => {
-    expect(sanitize({ planCats: ['public', 'petronas', 'bogus', 'leave'] }).planCats).toEqual(['public', 'petronas']);
+    expect(sanitize({ planCats: ['public', 'school', 'bogus', 'leave', 'petronas'] }).planCats).toEqual(['public', 'school']);
     expect(sanitize({}).planCats).toEqual(['public']);
   });
 });
@@ -274,12 +239,12 @@ describe('feed leave tips follow the planner', () => {
     expect(buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public'], exclude: [] })).not.toContain('pc=');
     expect(tips('')).toEqual(tips('&pc=public'));
   });
-  it('matches the app when school breaks / PETRONAS are counted', () => {
-    const q = buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public', 'petronas'], exclude: [] });
-    expect(q).toContain('pc=public%2Cpetronas');
+  it('matches the app when school breaks are counted', () => {
+    const q = buildFeedUrlQuery({ state: 'Selangor', cats: ['leave'], plan: ['public', 'school'], exclude: [] });
+    expect(q).toContain('pc=public%2Cschool');
     const ids = (plan: string) => tips(plan).map((u) => u.replace(/^UID:/, '').split('@')[0].replace(/-\d{4}-\d{2}-\d{2}$/, '')).sort();
-    for (const plan of ['public,school', 'public,petronas', 'public,school,kpm-extra,petronas']) {
-      const inApp = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, public: false, school: false, 'kpm-extra': false, petronas: false, personal: false }, planCats: plan.split(',') as never, pet: petEvents() }).map((e) => e.id).sort();
+    for (const plan of ['public,school', 'public,kpm-extra', 'public,school,kpm-extra']) {
+      const inApp = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, public: false, school: false, 'kpm-extra': false, personal: false }, planCats: plan.split(',') as never }).map((e) => e.id).sort();
       expect(ids(`&pc=${plan}`)).toEqual(inApp);
     }
     expect(ids('&pc=public,school')).not.toEqual(ids(''));

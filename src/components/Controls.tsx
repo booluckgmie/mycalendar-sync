@@ -20,12 +20,9 @@ interface Props {
   onQuery: (q: string) => void;
   active: number;
   total: number;
-  petUnlocked: boolean;
-  onPetUnlock: () => void;
-  onPetLock: () => void;
 }
 
-export function Controls({ settings, patch, query, onQuery, active, total, petUnlocked, onPetUnlock, onPetLock }: Props) {
+export function Controls({ settings, patch, query, onQuery, active, total }: Props) {
   const { t } = useLang();
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -89,15 +86,10 @@ export function Controls({ settings, patch, query, onQuery, active, total, petUn
 
       <div className="cat-bar">
         <div className="cat-pills">
-          {ALL_CATEGORIES.map((c: Category) => c === 'petronas' && !petUnlocked ? (
-            <button key={c} type="button" className="cat-pill locked" onClick={onPetUnlock} title={t('Password needed — PET staff only')}>
-              🔒 {t(CAT_META[c].label)}
-            </button>
-          ) : (
+          {ALL_CATEGORIES.map((c: Category) => (
             <label key={c} className="cat-pill">
               <input type="checkbox" checked={settings.toggles[c]} onChange={(e) => patch({ toggles: { ...settings.toggles, [c]: e.target.checked } })} />
               {t(CAT_META[c].label)}
-              {c === 'petronas' && <button type="button" className="cat-lock" onClick={onPetLock} title={t('Lock PETRONAS leave again')} aria-label={t('Lock PETRONAS leave again')}>🔓</button>}
             </label>
           ))}
         </div>

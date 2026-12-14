@@ -9,7 +9,6 @@
 .sheet .cat-school { background: #e0e7ff !important; color: #3730a3 !important; border-color: #a5b4fc !important; }
 .sheet .cat-kpm-extra { background: #fce7f3 !important; color: #9d174d !important; border-color: #f9a8d4 !important; }
 .sheet .cat-leave { background: #ccfbf1 !important; color: #115e59 !important; border-color: #5eead4 !important; }
-.sheet .cat-petronas { background: #cffafe !important; color: #155e75 !important; border-color: #67e8f9 !important; }
 .sheet .cat-personal { background: #ede9fe !important; color: #5b21b6 !important; border-color: #c4b5fd !important; }
 
 .sheet-banner { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 16px; margin-bottom: 22px; border-bottom: 3px solid var(--p-primary); }
@@ -28,7 +27,7 @@
 .sheet.tpl-monochrome .sheet-banner { border-bottom: 2px solid #111827; }
 .sheet.tpl-monochrome .sheet-h1 { font-size: 18px; font-weight: 600; text-transform: uppercase; }
 .sheet.tpl-monochrome .sheet-year { font-size: 34px; font-weight: 600; }
-.sheet.tpl-monochrome .cat-public, .sheet.tpl-monochrome .cat-school, .sheet.tpl-monochrome .cat-kpm-extra, .sheet.tpl-monochrome .cat-leave, .sheet.tpl-monochrome .cat-petronas, .sheet.tpl-monochrome .cat-personal { background: #e5e7eb !important; color: #111827 !important; border-color: #111827 !important; }
+.sheet.tpl-monochrome .cat-public, .sheet.tpl-monochrome .cat-school, .sheet.tpl-monochrome .cat-kpm-extra, .sheet.tpl-monochrome .cat-leave, .sheet.tpl-monochrome .cat-personal { background: #e5e7eb !important; color: #111827 !important; border-color: #111827 !important; }
 
 .sheet.tpl-botanical { background: linear-gradient(180deg, #f0fdf4 0%, #fff 140px); border-color: #bbf7d0; --p-primary: #15803d; --p-soft: #dcfce7; --p-border: #bbf7d0; --p-ink: #052e16; --p-muted: #3f6212; color: var(--p-ink); }
 .sheet.tpl-botanical .sheet-banner { border-bottom: 3px solid #16a34a; }

@@ -8,15 +8,14 @@ interface Props {
   state: string;
   cats: Category[];
   plan: Category[];
-  pk: string | null;
   excluded: string[];
   onToast: (m: string) => void;
 }
 
-export function SubscribeCard({ state, cats, plan, pk, excluded, onToast }: Props) {
+export function SubscribeCard({ state, cats, plan, excluded, onToast }: Props) {
   const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
-  const query = buildFeedUrlQuery({ state, cats, plan, lang, pk: pk ?? undefined, exclude: excluded.slice(0, 120) });
+  const query = buildFeedUrlQuery({ state, cats, plan, lang, exclude: excluded.slice(0, 120) });
   const httpsUrl = `${feedOrigin(location)}/api/calendar.ics?${query}`;
   const webcal = httpsUrl.replace(/^https?:/, 'webcal:');
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;

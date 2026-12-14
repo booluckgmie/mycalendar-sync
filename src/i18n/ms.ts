@@ -71,7 +71,6 @@ export const MS: Dict = {
   'KPM School Break': 'Cuti Sekolah KPM',
   'Cuti Tambahan KPM': 'Cuti Tambahan KPM',
   'Leave Combo': 'Kombo Cuti',
-  'PETRONAS Replacement Leave (PET staff)': 'Cuti Ganti PETRONAS (kakitangan PET)',
   'Personal Date': 'Tarikh Peribadi',
 
   // ───────── countdown / stats
@@ -216,7 +215,7 @@ export const MS: Dict = {
   '{n} days': '{n} hari',
   '{n} day': '{n} hari',
   'Count as days off:': 'Kira sebagai hari cuti:',
-  'Weekends always count. Tick KPM school break or Cuti Tambahan KPM if you’re a parent or teacher, PETRONAS if you’re PET staff, and Personal Date to include your own dates (trips added by the planner are ignored). Leave Combo is the planner’s own result, so it isn’t an input.': 'Hujung minggu sentiasa dikira. Tanda Cuti Sekolah KPM atau Cuti Tambahan KPM jika anda ibu bapa atau guru, PETRONAS jika anda kakitangan PET, dan Tarikh Peribadi untuk memasukkan tarikh anda sendiri (perjalanan yang ditambah oleh perancang diabaikan). Kombo Cuti ialah hasil perancang itu sendiri, jadi ia bukan input.',
+  'Weekends always count. Tick KPM school break or Cuti Tambahan KPM if you’re a parent or teacher and Personal Date to include your own dates (trips added by the planner are ignored). Leave Combo is the planner’s own result, so it isn’t an input.': 'Hujung minggu sentiasa dikira. Tanda Cuti Sekolah KPM atau Cuti Tambahan KPM jika anda ibu bapa atau guru dan Tarikh Peribadi untuk memasukkan tarikh anda sendiri (perjalanan yang ditambah oleh perancang diabaikan). Kombo Cuti ialah hasil perancang itu sendiri, jadi ia bukan input.',
   'days off in {n} breaks': 'hari cuti dalam {n} rehat',
   'leave days used': 'hari cuti digunakan',
   'return on leave': 'pulangan cuti',
@@ -246,7 +245,6 @@ export const MS: Dict = {
   'Added': 'Ditambah',
   '1-Day Leave Tip: {n}-Day Break (Take {d})': 'Tip Cuti 1 Hari: Rehat {n} Hari (Ambil {d})',
   ' · includes {names}': ' · termasuk {names}',
-  'Same day as: {names}.': 'Hari yang sama dengan: {names}.',
 
   // ───────── trip ideas
   'Langkawi island hop': 'Melompat pulau di Langkawi',
@@ -409,7 +407,6 @@ export const MS: Dict = {
   'Perak state holiday.': 'Cuti negeri Perak.',
   'Selangor state holiday.': 'Cuti negeri Selangor.',
 
-  // ───────── school + KPM extra + PETRONAS
   'KPM 2027 School Year Begins': 'Sesi Persekolahan KPM 2027 Bermula',
   'Session starts Monday, 4 Jan 2027 for Group A & B.': 'Sesi bermula Isnin, 4 Jan 2027 untuk Kumpulan A & B.',
   'KPM Term 1 Break (Group A)': 'Cuti Penggal 1 KPM (Kumpulan A)',
@@ -439,17 +436,4 @@ export const MS: Dict = {
   'Cuti Tambahan KPM: Deepavali (Group B)': 'Cuti Tambahan KPM: Deepavali (Kumpulan B)',
   '27 Oct 2027 additional KPM school holiday.': '27 Okt 2027, cuti sekolah tambahan KPM.',
   'Wrong password — please try again.': 'Kata laluan salah — sila cuba lagi.',
-  'PETRONAS leave isn’t switched on for this site yet.': 'Cuti PETRONAS belum diaktifkan untuk laman ini.',
-  'Couldn’t reach the server. Check your connection and try again.': 'Tidak dapat hubungi pelayan. Semak sambungan anda dan cuba lagi.',
-  'PETRONAS replacement leave': 'Cuti ganti PETRONAS',
-  'This list is for PET staff. Enter the password to see it.': 'Senarai ini untuk kakitangan PET. Masukkan kata laluan untuk melihatnya.',
-  'Password': 'Kata laluan',
-  'Checking…': 'Menyemak…',
-  'Unlock': 'Buka kunci',
-  'Cancel': 'Batal',
-  'Password needed — PET staff only': 'Perlukan kata laluan — kakitangan PET sahaja',
-  'Lock PETRONAS leave again': 'Kunci semula cuti PETRONAS',
-  'PETRONAS leave unlocked': 'Cuti PETRONAS dibuka',
-  'PETRONAS Replacement Leave': 'Cuti Ganti PETRONAS',
-  'PETRONAS (PET staff) replacement leave.': 'Cuti ganti PETRONAS (kakitangan PET).',
 };
