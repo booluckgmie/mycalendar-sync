@@ -35,6 +35,8 @@ export interface OffOptions {
   cats?: Category[];
   /** The user's own dates; used when 'personal' is in `cats`. Planner-made trips (plan-*) are ignored. */
   custom?: CalEvent[];
+  /** PETRONAS leave events (only available after the password was accepted) */
+  pet?: CalEvent[];
   /** language of generated titles / notes (leaveTipEvents only) */
   lang?: Lang;
 }
@@ -45,7 +47,7 @@ export const PLAN_CATS: Category[] = ['public', 'school', 'kpm-extra', 'petronas
 function holidayMap(state: string, opts: OffOptions = {}): Map<string, string[]> {
   const cats = new Set(opts.cats ?? ['public']);
   const map = new Map<string, string[]>();
-  const pool = [...BASE_EVENTS, ...(cats.has('personal') ? (opts.custom ?? []).filter((e) => !e.id.startsWith('plan-')) : [])];
+  const pool = [...BASE_EVENTS, ...(cats.has('petronas') ? (opts.pet ?? []) : []), ...(cats.has('personal') ? (opts.custom ?? []).filter((e) => !e.id.startsWith('plan-')) : [])];
   for (const ev of pool) {
     if (!cats.has(ev.cat) || !(ev.states === 'ALL' || ev.states.includes(state))) continue;
     for (const d of expandRange(ev.start, ev.end)) map.set(d, [...(map.get(d) ?? []), ev.title]);

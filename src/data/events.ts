@@ -13,18 +13,6 @@ const sch = (id: string, title: string, start: string, end: string, states: stri
 const kx = (id: string, title: string, start: string, end: string, states: string[], note: string): CalEvent =>
   ({ id: `kpm-${id}`, title, start, end, cat: 'kpm-extra', states, note });
 
-/** PETRONAS (PET staff) replacement leave days, 2027. Opt-in via the "petronas" category. */
-const PET_LEAVE: Array<[number, number[]]> = [
-  [1, [1, 22]], [2, [1, 5, 8, 9, 24]], [3, [10, 11]], [4, [30]], [5, [17, 20]], [6, [7, 8]],
-  [8, [16, 31]], [9, [16]], [10, [28]], [12, [24, 31]],
-];
-const pad = (n: number) => String(n).padStart(2, '0');
-export const PETRONAS_LEAVE: CalEvent[] = PET_LEAVE.flatMap(([m, days]) =>
-  days.map((day): CalEvent => {
-    const iso = `2027-${pad(m)}-${pad(day)}`;
-    return { id: `pet-${iso}`, title: 'PETRONAS Replacement Leave', start: iso, end: iso, cat: 'petronas', states: 'ALL', note: 'PETRONAS (PET staff) replacement leave.' };
-  }));
-
 export const BASE_EVENTS: CalEvent[] = [
   ph('ny', "New Year's Day", '2027-01-01', ['Kuala Lumpur', 'Putrajaya', 'Labuan', 'Selangor', 'Pulau Pinang', 'Perak', 'Negeri Sembilan', 'Melaka', 'Pahang', 'Sabah', 'Sarawak'], 'Observed in 11 states & Federal Territories.'),
   ph('israk-jan', 'Israk and Mikraj', '2027-01-06', ['Kedah', 'Negeri Sembilan', 'Perlis', 'Terengganu'], 'State holiday in Kedah, Negeri Sembilan, Perlis & Terengganu.'),
@@ -86,5 +74,4 @@ export const BASE_EVENTS: CalEvent[] = [
   kx('cny-a', 'Cuti Tambahan KPM: Chinese New Year (Group A)', '2027-02-09', '2027-02-11', A, '9–11 Feb 2027 for Group A.'),
   kx('wesak-b', 'Cuti Tambahan KPM: Wesak Day (Group B)', '2027-05-21', '2027-05-21', B, 'Friday, 21 May 2027 for Group B.'),
   kx('deepavali-b', 'Cuti Tambahan KPM: Deepavali (Group B)', '2027-10-27', '2027-10-27', [...B.filter((s) => s !== 'Sarawak'), 'Kedah'], '27 Oct 2027 additional KPM school holiday.'),
-  ...PETRONAS_LEAVE,
 ];

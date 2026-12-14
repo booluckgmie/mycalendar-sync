@@ -12,6 +12,8 @@ interface Props {
   budget: number;
   onBudget: (n: number) => void;
   planCats: Category[];
+  petUnlocked: boolean;
+  pet: CalEvent[];
   onPlanCats: (c: Category[]) => void;
   custom: CalEvent[];
   target: SyncTarget;
@@ -26,12 +28,12 @@ function toEvent(b: Bridge, title: string, note: string): CalEvent {
   return { id: `plan-${b.start}-${b.end}`, title, start: b.start, end: b.end, cat: 'personal', states: 'ALL', note: note };
 }
 
-export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, custom, target, existingIds, onAddPersonal, onToast }: Props) {
+export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, petUnlocked, pet, custom, target, existingIds, onAddPersonal, onToast }: Props) {
   const { t } = useLang();
   const translateHoliday = (h: string) => t(h);
   const noteFor = (b: Bridge) => t('Leave on {dates}.', { dates: b.leaveDates.join(', ') });
   const breakTitle = (b: Bridge) => t('🌴 {n}-day break (leave {c}d)', { n: b.length, c: b.cost });
-  const opts = useMemo(() => ({ cats: planCats, custom }), [planCats, custom]);
+  const opts = useMemo(() => ({ cats: planCats, custom, pet }), [planCats, custom, pet]);
   const plan = useMemo(() => planLeave(state, budget, opts), [state, budget, opts]);
   const isOff = useMemo(() => makeOffDay(state, opts), [state, opts]);
   const leaveSet = useMemo(() => new Set(plan.leaveDates), [plan]);
@@ -77,7 +79,7 @@ export function LeavePlanner({ state, budget, onBudget, planCats, onPlanCats, cu
           <div className="plan-counts" data-testid="plan-counts">
             <span className="field-label">{t('Count as days off:')}</span>
             <div className="cat-pills">
-              {PLAN_CATS.map((c) => (
+              {PLAN_CATS.filter((c) => c !== 'petronas' || petUnlocked).map((c) => (
                 <label key={c} className="cat-pill">
                   <input type="checkbox" checked={planCats.includes(c)} onChange={(e) => onPlanCats(e.target.checked ? [...planCats, c] : planCats.filter((x) => x !== c))} />
                   {t(CAT_META[c].label)}

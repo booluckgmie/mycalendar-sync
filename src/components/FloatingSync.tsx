@@ -8,13 +8,14 @@ interface Props {
   state: string;
   cats: Category[];
   plan: Category[];
+  pk: string | null;
   excluded: string[];
   onToast: (m: string) => void;
 }
 
 type Device = 'pc' | 'phone';
 
-export function FloatingSync({ state, cats, plan, excluded, onToast }: Props) {
+export function FloatingSync({ state, cats, plan, pk, excluded, onToast }: Props) {
   const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const [device, setDevice] = useState<Device | null>(null);
@@ -28,7 +29,7 @@ export function FloatingSync({ state, cats, plan, excluded, onToast }: Props) {
 
   const close = () => { setOpen(false); setDevice(null); };
 
-  const query = buildFeedUrlQuery({ state, cats, plan, lang, exclude: excluded.slice(0, 120) });
+  const query = buildFeedUrlQuery({ state, cats, plan, lang, pk: pk ?? undefined, exclude: excluded.slice(0, 120) });
   const base = `${feedOrigin(location)}/api/calendar.ics?${query}`;
   const webcal = base.replace(/^https?:/, 'webcal:');
   const googleAdd = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;

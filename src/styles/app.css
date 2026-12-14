@@ -300,3 +300,7 @@ select:focus, input[type='text']:focus, input[type='date']:focus { border-color:
 .fab-apps { display: grid; gap: 8px; }
 .fab-apps .btn { justify-content: flex-start; text-align: left; }
 .plan-counts { display: grid; gap: 8px; margin: 4px 0 14px; }
+.pet-error { color: #dc2626; font-weight: 600; }
+[data-theme="dark"] .pet-error { color: #fca5a5; }
+.cat-pill.locked { cursor: pointer; font: inherit; color: inherit; border-style: dashed; }
+.cat-lock { border: 0; background: transparent; cursor: pointer; font-size: 14px; padding: 0 2px; }
