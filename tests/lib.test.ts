@@ -193,3 +193,20 @@ describe('feed origin', () => {
     expect(feedOrigin(L('calendar.example.my'))).toBe('https://calendar.example.my');
   });
 });
+
+describe('PETRONAS replacement leave', () => {
+  it('has the 20 listed dates, opt-in, and reaches the feed only when selected', async () => {
+    const { PETRONAS_LEAVE } = await import('../src/data/events');
+    expect(PETRONAS_LEAVE).toHaveLength(20);
+    expect(new Set(PETRONAS_LEAVE.map((e) => e.start)).size).toBe(20);
+    expect(PETRONAS_LEAVE.every((e) => e.start.startsWith('2027-'))).toBe(true);
+    expect(DEFAULT_TOGGLES.petronas).toBe(false);
+    const off = filterEvents({ state: 'Selangor', toggles: DEFAULT_TOGGLES });
+    expect(off.some((e) => e.cat === 'petronas')).toBe(false);
+    const on = filterEvents({ state: 'Selangor', toggles: { ...DEFAULT_TOGGLES, petronas: true } });
+    expect(on.filter((e) => e.cat === 'petronas')).toHaveLength(20);
+    const ics = buildFeed({ state: 'Selangor', cats: ['petronas'], exclude: [] });
+    expect(ics).toContain('PETRONAS Replacement Leave');
+    expect((ics ?? '').match(/BEGIN:VEVENT/g)).toHaveLength(20);
+  });
+});

@@ -114,7 +114,7 @@ export function App() {
                   ))}
                 </div>
                 <div className="legend grid-legend">
-                  {(['public', 'kpm-extra', 'school', 'leave', 'personal'] as const).map((c) => <span key={c}><i className={`dot cat-${c}`} /> {CAT_META[c].label}</span>)}
+                  {(['public', 'kpm-extra', 'school', 'leave', 'petronas', 'personal'] as const).map((c) => <span key={c}><i className={`dot cat-${c}`} /> {CAT_META[c].label}</span>)}
                 </div>
               </div>
               <EventPanel events={listed} disabled={disabledSet} target={settings.target} queue={queue} focusedDate={focusedDate} onClearFocus={() => setFocusedDate(null)} onToggle={toggle} onToggleAll={toggleAll} onAdd={(e) => addPersonal([e])} onRemove={removePersonal} onToast={show} />

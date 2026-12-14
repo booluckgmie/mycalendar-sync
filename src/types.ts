@@ -1,4 +1,4 @@
-export type Category = 'public' | 'school' | 'kpm-extra' | 'leave' | 'personal';
+export type Category = 'public' | 'school' | 'kpm-extra' | 'leave' | 'petronas' | 'personal';
 export type TemplateId = 'nordic' | 'heritage' | 'monochrome' | 'botanical';
 export type SyncTarget = 'google' | 'outlook' | 'office365';
 export type ThemeMode = 'system' | 'light' | 'dark';

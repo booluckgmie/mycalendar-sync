@@ -8,12 +8,13 @@ export const CAT_META: Record<Category, { label: string; short: string }> = {
   school: { label: 'KPM School Break', short: 'School' },
   'kpm-extra': { label: 'Cuti Tambahan KPM', short: 'KPM extra' },
   leave: { label: 'Leave Combo', short: 'Leave' },
+  petronas: { label: 'PETRONAS Replacement Leave (PET staff)', short: 'PETRONAS' },
   personal: { label: 'Personal Date', short: 'Personal' },
 };
 
-export const ALL_CATEGORIES: Category[] = ['public', 'school', 'kpm-extra', 'leave', 'personal'];
+export const ALL_CATEGORIES: Category[] = ['public', 'school', 'kpm-extra', 'leave', 'petronas', 'personal'];
 
-export const DEFAULT_TOGGLES: CategoryToggles = { public: true, school: true, 'kpm-extra': true, leave: true, personal: true };
+export const DEFAULT_TOGGLES: CategoryToggles = { public: true, school: true, 'kpm-extra': true, leave: true, petronas: false, personal: true };
 
 export function appliesTo(ev: CalEvent, state: string): boolean {
   return ev.states === 'ALL' || ev.states.includes(state);

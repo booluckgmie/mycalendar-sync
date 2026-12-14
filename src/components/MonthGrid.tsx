@@ -1,7 +1,7 @@
 import { DOW_SHORT, MONTHS, YEAR, daysInMonth, isoOf } from '../lib/dates';
 import type { CalEvent, Category } from '../types';
 
-const PRIORITY: Category[] = ['personal', 'public', 'kpm-extra', 'school', 'leave'];
+const PRIORITY: Category[] = ['personal', 'public', 'petronas', 'kpm-extra', 'school', 'leave'];
 
 export function topCategory(evs: CalEvent[]): Category {
   return PRIORITY.find((c) => evs.some((e) => e.cat === c)) ?? evs[0].cat;
